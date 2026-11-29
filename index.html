@@ -498,6 +498,12 @@ function addLayer(kind) {
   renumberLayers(kind);
   return layer;
 }
+/* 기본(빈) 레이어가 남아 있으면 그 줄을 쓰고, 아니면 새 레이어를 만든다 */
+function acquireLayer(kind) {
+  const spare = layersOf(kind).find(l => !l.open && layerClips(kind, l.id).length === 0);
+  if (spare) { spare.open = true; renumberLayers(kind); return spare; }
+  return addLayer(kind);
+}
 /* 빈 레이어만 삭제 가능(클립이 있는 트랙·마지막 1개 레이어는 보호) */
 function canRemoveLayer(kind, id) {
   return layersOf(kind).length > 1 && layerClips(kind, id).length === 0;
@@ -2028,11 +2034,7 @@ document.addEventListener('pointerdown', (e) => {
 }, true);
 function kindOfAdd(v) { return v === 'pip' ? 'pip' : v === 'audio' ? 'audio' : 'sub'; }
 function addLayerFrom(kind) {
-  // 기본(빈) 레이어가 남아 있으면 그 줄을 쓰고, 아니면 새 레이어를 만든다
-  const spare = layersOf(kind).find(l => !l.open && layerClips(kind, l.id).length === 0);
-  let l;
-  if (spare) { spare.open = true; l = spare; }
-  else l = addLayer(kind);
+  const l = acquireLayer(kind);
   if (kind === 'sub') {
     const c = subClip(l.id, S.t);
     c.y = defaultSubY(l.id);
@@ -2829,7 +2831,7 @@ sheetBody.addEventListener('click', (e) => {
     case 'rec': startRecording(); break;
 
     case 'addsub': addSubtitle(pickLayer('sub', S.t, 2.5, currentLayerId())); break;
-    case 'addsublayer': { const l = addLayer('sub'); addSubtitle(l.id); toast(l.name + '을 추가했어요'); break; }
+    case 'addsublayer': { const l = acquireLayer('sub'); addSubtitle(l.id); toast(l.name + '을 추가했어요'); break; }
     case 'layer': {
       // 레이어 선택 → 그 레이어에 자막 추가
       const id = val;
@@ -2855,14 +2857,14 @@ sheetBody.addEventListener('click', (e) => {
       break;
     }
     case 'addpiplayer': {
-      const l = addLayer('pip'); S.layerSel.pip = l.id;
+      const l = acquireLayer('pip'); S.layerSel.pip = l.id;
       afterEdit(); openPanel('pip', true);
       toast(l.name + '을 추가했어요 · 사진·영상을 넣어보세요');
       break;
     }
     case 'audiochiplayer': { S.layerSel.audio = val; afterEdit(); openPanel('sound', true); break; }
     case 'addaudiolayer': {
-      const l = addLayer('audio'); S.layerSel.audio = l.id;
+      const l = acquireLayer('audio'); S.layerSel.audio = l.id;
       afterEdit(); openPanel('sound', true);
       toast(l.name + '을 추가했어요 · 음성·효과음을 넣어보세요');
       break;
