@@ -115,7 +115,14 @@ input,select,textarea{font-family:inherit}
 #ruler .tick{position:absolute;top:0;bottom:0;width:1px;background:#26262f}
 #ruler .tick.major{background:#383845}
 #ruler .lab{position:absolute;top:2px;font-size:9px;color:#7b7b8a;transform:translateX(3px);letter-spacing:.2px}
-#tlBody{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+#tlBody{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
+/* 트랙이 4줄을 넘으면 이 영역 안에서만 세로 스크롤(미리보기 크기 유지) */
+#tlVScroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#3a3a4a transparent}
+#tlVScroll::-webkit-scrollbar{width:3px}
+#tlVScroll::-webkit-scrollbar-thumb{background:#3a3a4a;border-radius:2px}
+#tlVScroll::-webkit-scrollbar-track{background:transparent}
+#tlRows{position:relative;width:100%;height:100%}
 #tlScroller{position:absolute;inset:0;overflow:hidden}
 #tlContent{position:absolute;left:0;top:0;height:100%;will-change:transform}
 .trow{position:absolute;left:0;right:0;height:26px;border-radius:6px}
@@ -132,6 +139,14 @@ input,select,textarea{font-family:inherit}
 .clip.sticker{background:linear-gradient(90deg,#4a2fb0,#7c4dff)}
 .clip.sub{background:#3b3b48;border-radius:5px;font-size:10px}
 .clip.audio{background:#123a2c}
+/* 비디오 클립 드래그 순서 변경: 집어든 클립은 살짝 뜨고, 끼어드는 자리에 세로선 */
+.clip.dragging{z-index:8;opacity:.94;cursor:grabbing;
+  box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 0 1.5px #fff inset,0 0 12px rgba(124,77,255,.8);
+  transform:translateY(-2px) scale(1.05);filter:brightness(1.12)}
+.drop-indicator{position:absolute;width:3px;margin-left:-1.5px;border-radius:2px;background:#8b5cf6;
+  box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 10px rgba(139,92,246,.9);
+  z-index:7;pointer-events:none;opacity:0;transition:opacity .12s ease}
+.drop-indicator.show{opacity:1}
 .clip .wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .clip .wave.vid{opacity:.92;filter:drop-shadow(0 0 2px rgba(0,0,0,.65))}
 .speed-wrap{padding:2px 0 2px}
@@ -167,6 +182,12 @@ input[type=range].speed-range{height:26px;width:100%;display:block}
 #zoomCtl{position:absolute;right:6px;top:1px;display:flex;gap:2px;z-index:20}
 #zoomCtl button{width:21px;height:16px;border-radius:5px;background:#22222c;color:#c3c3d0;font-size:12px;
   line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid #2c2c38}
+#btnTlExpand{position:absolute;right:52px;top:1px;width:21px;height:16px;border-radius:5px;z-index:20;
+  background:#22222c;color:#c3c3d0;border:1px solid #2c2c38;display:none;align-items:center;justify-content:center}
+#btnTlExpand.show{display:flex}
+#btnTlExpand.on{background:var(--accent-soft);color:#d6c9ff;border-color:#4c3f78}
+#btnTlExpand svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#btnTlExpand:active{transform:scale(.94)}
 
 /* ---------- 하단 툴바 ---------- */
 #toolbar{height:62px;flex:0 0 62px;display:flex;justify-content:center;background:#121218;border-top:1px solid #1e1e27;
@@ -230,6 +251,14 @@ textarea{resize:none;line-height:1.35}
 .sfx{height:40px;border-radius:9px;background:#22222d;font-size:12px;display:flex;align-items:center;
   justify-content:center;gap:3px;color:#e7e7f0;border:1px solid #2e2e3a}
 .sfx:active{background:#2f2f3d}
+/* 사운드 패널 효과음: 콤보박스 + 미리듣기 · 추가 (한 줄) */
+.sfx-row{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.sfx-sel{flex:1 1 auto;min-width:0;height:32px;border-radius:9px;background:#191921;color:#e7e7f0;
+  border:1px solid #2e2e3a;font-size:12px;font-weight:600;padding:0 8px;
+  -webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8f8fa4 50%),linear-gradient(135deg,#8f8fa4 50%,transparent 50%);
+  background-position:calc(100% - 14px) 14px,calc(100% - 9px) 14px;background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat}
+.sfx-row .btn{flex:0 0 auto;white-space:nowrap}
 .stk-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .stk{min-width:0;aspect-ratio:1;border-radius:9px;background:#22222d;display:flex;align-items:center;justify-content:center;
   border:1px solid #2e2e3a;padding:3px;overflow:hidden}
@@ -375,9 +404,12 @@ textarea{resize:none;line-height:1.35}
     <button id="btnAddLayer" aria-label="레이어 추가">＋ 레이어</button>
     <div id="ruler"></div>
     <div id="zoomCtl"><button id="zoomOut" aria-label="축소">−</button><button id="zoomIn" aria-label="확대">+</button></div>
+    <button id="btnTlExpand" aria-label="타임라인 펼치기" title="타임라인 펼치기"></button>
     <div id="tlBody">
-      <div id="tlScroller"><div id="tlContent"></div></div>
-      <div id="gutter"></div>
+      <div id="tlVScroll"><div id="tlRows">
+        <div id="tlScroller"><div id="tlContent"></div></div>
+        <div id="gutter"></div>
+      </div></div>
       <div id="playhead"></div>
       <button id="btnAddMedia" aria-label="미디어 추가">+</button>
     </div>
@@ -582,6 +614,17 @@ function removeLayer(kind, id) {
   renumberLayers(kind);
   return true;
 }
+/* 클립을 지워서(또는 옮겨서) 그 줄이 완전히 비면 타임라인 줄도 바로 감춘다.
+   '+ 레이어'로 방금 띄운 빈 줄은 삭제 시점이 아니므로 건드리지 않는다. */
+function hideLayerIfEmpty(kind, layerId) {
+  if (!layerId) return false;
+  const l = layersOf(kind).find(x => x.id === layerId);
+  if (!l) return false;
+  if (layerClips(kind, layerId).length > 0) return false;
+  if (!l.open) return false;
+  l.open = false;
+  return true;
+}
 function layerOverlaps(kind, id, s, e) {
   return layerClips(kind, id).some(c => s < (c.start + c.dur) - 1e-6 && e > c.start + 1e-6);
 }
@@ -650,6 +693,13 @@ function normalizeProject(p) {
       c.w = c.w || MOSAIC_DEF.w; c.h = c.h || MOSAIC_DEF.h;
       c.name = c.name || '모자이크';
     }
+    if (c.kind === 'sticker') {
+      // 예전 저장본에 찌그러진 비율로 남은 스티커는 고유 비율로 바로잡는다
+      const d = stickerDef(c.sticker);
+      const ar = (d.w || 190) / (d.h || 190);
+      c.w = c.w || d.w || 190; c.h = c.h || d.h || 190;
+      if (Math.abs(c.w / c.h - ar) > 0.02) c.h = Math.round(c.w / ar);
+    }
     if (Array.isArray(c.trackKeys)) {
       c.trackKeys = c.trackKeys.filter(k => k && isFinite(k.t) && isFinite(k.x) && isFinite(k.y))
         .map(k => ({ t: round(k.t, 3), x: round(k.x, 1), y: round(k.y, 1) }))
@@ -678,6 +728,8 @@ const S = {
   storedMedia: new Set(),
   stkCat: 'all',           // 스티커 카테고리 탭
   trackTask: null,         // 진행 중인 트래킹 작업
+  tlExpand: false,         // 타임라인 펼치기 상태
+  sfxSel: null,            // 사운드 패널에서 고른 효과음 id
 };
 
 const HIST = { stack: [], idx: -1, limit: 80 };
@@ -904,10 +956,11 @@ function pipClipFromMedia(m, t) {
 }
 function stickerClip(name, t) {
   const def = stickerDef(name);
+  const w = def.w || 190, h = def.h || 190;   // 스티커 고유 비율 그대로
   return {
     id: uid('s_'), kind: 'sticker', sticker: def.id, mediaId: null, name: def.label || STICKER_LABEL[name] || name,
     start: round(Math.max(0, t), 3), inPoint: 0, srcDur: 3, speed: 1, dur: 3,
-    x: 360, y: 480, w: def.w || 190, h: def.h || 190, rot: 0, shape: 'none', border: false, borderW: 0,
+    x: 360, y: 480, w, h, rot: 0, shape: 'none', border: false, borderW: 0,
     borderColor: '#ffffff', shadow: true, opacity: 1, volume: 0, fadeIn: 0, fadeOut: 0, color: def.color || '#ffe14d',
   };
 }
@@ -1383,11 +1436,20 @@ function drawPipClip(ctx, c, pp) {
 function drawStickerClip(ctx, c, pp) {
   const rot = (c.rot || 0) * Math.PI / 180;
   const x = (pp || c).x, y = (pp || c).y;
+  // 클립 박스 비율이 스티커 고유 비율(def.w:def.h)과 어긋나도 아트를 그 비율로
+  // 가둬서(contain) 그린다 → 미리보기·1080p 내보내기 모두 찌그러지지 않음
+  const def = stickerDef(c.sticker);
+  const ar = (def.w || 190) / (def.h || 190);
+  let bw = c.w, bh = c.h;
+  if (Math.abs(bw / bh - ar) > 0.01) {
+    bh = bw / ar;
+    if (bh > c.h) { bh = c.h; bw = bh * ar; }
+  }
   ctx.save();
   ctx.globalAlpha = c.opacity ?? 1;
   ctx.translate(x, y); ctx.rotate(rot);
   if (c.shadow) { ctx.shadowColor = 'rgba(0,0,0,.32)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4; }
-  drawStickerArt(ctx, c.sticker, -c.w / 2, -c.h / 2, c.w, c.h, c.color || '#ffe14d');
+  drawStickerArt(ctx, c.sticker, -bw / 2, -bh / 2, bw, bh, c.color || '#ffe14d');
   ctx.restore();
 }
 
@@ -2886,11 +2948,18 @@ const STK_ALL = [
 ].filter(id => !!STICKER_MAP[id]);
 
 /* ---------- 그리기 진입점 ---------- */
+// 스티커 아트는 100x100 정사각 좌표계에 그려져 있다. 박스에 맞출 때 가로/세로를 따로
+// 늘리면 손글씨가 찌그러지므로, 항상 균등(fit) 축소만 하고 없으면 가운데 정렬한다.
+function stickerFit(w, h) {
+  const s = Math.min(w, h) / 100;
+  return { s, dw: 100 * s, dh: 100 * s };
+}
 function drawStickerArt(ctx, id, x, y, w, h, color) {
   const def = stickerDef(id);
+  const f = stickerFit(w, h);
   ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(w / 100, h / 100);
+  ctx.translate(x + (w - f.dw) / 2, y + (h - f.dh) / 2);
+  ctx.scale(f.s, f.s);
   try { def.draw(ctx, color || def.color || '#ffe14d'); } catch (e) { }
   ctx.restore();
 }
@@ -2899,16 +2968,14 @@ function sparkles(ctx, color, list) {
   for (const [x, y, r] of list) { smoothPoly(ctx, starPts(x, y, r, r * .18, 4, 0)); ctx.fill(); }
   ctx.restore();
 }
-/* 패널 미리보기 캔버스 채우기 */
+/* 패널 미리보기 캔버스 채우기 — 어떤 종류든 타일 안에 꽉 차고 비율은 그대로 */
 function drawStickerThumb(cv, id) {
   const def = stickerDef(id);
   const w = cv.width || 96, h = cv.height || 96;
   const ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, w, h);
-  const ar = (def.w || 190) / (def.h || 190);
-  let bw = w * .92, bh = bw / ar;
-  if (bh > h * .92) { bh = h * .92; bw = bh * ar; }
-  drawStickerArt(ctx, id, (w - bw) / 2, (h - bh) / 2, bw, bh, def.color);
+  const side = Math.min(w, h) * .92;
+  drawStickerArt(ctx, id, (w - side) / 2, (h - side) / 2, side, side, def.color);
 }
 
 /* 재생 중 매 프레임 캔버스를 새로 만들지 않도록 임시 캔버스 재사용 */
@@ -3285,7 +3352,9 @@ function scheduleAudioPreview(fromT) {
     const buf = c.sfx ? SFX[c.sfx] : (m && m.audio);
     if (!buf) continue;
     const skipped = Math.max(0, fromT - c.start);
-    const when = now + skipped;
+    // 아직 시작하지 않은 클립(c.start > fromT)은 그만큼 '뒤'에 예약해야 한다.
+    // (기존 now + skipped 는 바로 시작하게 만들어 위치가 어긋났음)
+    const when = now + Math.max(0, c.start - fromT);
     const offset = (c.inPoint || 0) + skipped * (c.speed || 1);
     const remaining = c.dur - skipped;
     if (remaining <= 0.02) continue;
@@ -3296,7 +3365,8 @@ function scheduleAudioPreview(fromT) {
       const g = ac.createGain();
       applyEnv(g, { ...c, volume: c._vol }, when, skipped, remaining);
       src.connect(g); g.connect(ac.destination);
-      src.start(when, clamp(offset, 0, Math.max(0, buf.duration - 0.01)), remaining);
+      // duration 인자는 '버퍼 시간' 기준 → 배속을 곱해 타임라인상 남은 길이에 맞춘다
+      src.start(when, clamp(offset, 0, Math.max(0, buf.duration - 0.01)), remaining * (c.speed || 1));
       liveAudio.push(src);
     } catch (e) { }
   }
@@ -3504,7 +3574,11 @@ preview.addEventListener('pointermove', (e) => {
     if (CDRAG.kind === 'sub') {
       c.size = Math.round(clamp(CDRAG.startSize * ratio, 14, 200));
     } else {
-      const ar = CDRAG.startW / CDRAG.startH || 1;
+      // 스티커는 항상 스티커 고유 비율(def.w:def.h)로 크기를 바꿔 손글씨가 찌그러지지 않게 한다
+      const isStk = c.kind === 'sticker';
+      let ar;
+      if (isStk) { const def = stickerDef(c.sticker); ar = (def.w || 190) / (def.h || 190); }
+      else ar = CDRAG.startW / CDRAG.startH || 1;   // 모자이크·PIP는 기존처럼 시작 비율 유지
       let w = clamp(CDRAG.startW * ratio, 40, 1400);
       c.w = Math.round(w); c.h = Math.round(w / ar);
     }
@@ -3548,10 +3622,12 @@ function hitTestAt(x, y) {
    05 timeline (레이어형 멀티트랙 · 스크럽/트림/줌/스냅)
    ========================================================= */
 
-const TLROW = { h: 24, subH: 22, gap: 3, top: 2, maxH: 252 };
+const TLROW = { h: 24, subH: 22, gap: 3, top: 2, maxRows: 4, expandRatio: 0.46 };
 const tlContent = $('#tlContent');
 const tlBody = $('#tlBody');
 const tlScroller = $('#tlScroller');
+const tlVScroll = $('#tlVScroll');
+const tlRows = $('#tlRows');
 const ruler = $('#ruler');
 let tlRaf = 0;
 
@@ -3567,6 +3643,7 @@ const SPK_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path
 const SPK_OFF_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>';
 
 /* ---------- 줄 배치 (내용이 있는 레이어만) ---------- */
+// 줄 높이는 항상 자연 높이로 두고, 보이는 영역만 4줄로 제한한 뒤 세로 스크롤한다.
 function rowsLayout() {
   const p = S.project, list = [];
   list.push({ kind: 'video', label: '비디오', h: TLROW.h });
@@ -3574,18 +3651,21 @@ function rowsLayout() {
   for (const l of p.subs) if (layerShown('sub', l)) list.push({ kind: 'sub', layer: l.id, label: l.name, h: TLROW.subH });
   for (const l of p.audioLayers) if (layerShown('audio', l)) list.push({ kind: 'audio', layer: l.id, label: l.name, h: TLROW.h });
 
-  const avail = TLROW.maxH - 19 - 8 - TLROW.top;
-  const need = list.reduce((s, r) => s + r.h, 0) + TLROW.gap * (list.length - 1);
-  const k = need > avail ? Math.max(0.5, avail / need) : 1;
   let y = TLROW.top;
   const rows = [];
   for (const r of list) {
-    r.h = Math.max(12, Math.round(r.h * k));
     r.y = y;
     y += r.h + TLROW.gap;
     rows.push(r);
   }
   return rows;
+}
+
+// 여러 줄 중에서 n줄(기본 4줄)까지만 보이는 높이
+function rowsHeight(rows, n) {
+  const vis = rows.slice(0, Math.max(1, n));
+  const last = vis[vis.length - 1];
+  return last ? last.y + last.h + TLROW.top : TLROW.top;
 }
 
 function clipsForRow(row) {
@@ -3698,16 +3778,40 @@ function renderTimeline() {
   const dur = totalDuration();
   const lastRow = rows[rows.length - 1];
   const bodyH = Math.max(40, lastRow ? lastRow.y + lastRow.h + TLROW.top : 40);
+  tlRows.style.height = bodyH + 'px';
   tlContent.style.width = Math.max(2600, (dur + 60) * S.pps) + 'px';
   tlContent.style.height = bodyH + 'px';
 
-  // 레이어 수에 맞춰 타임라인 높이 조절(390px 한 화면 유지)
+  // 보이는 높이: 기본은 최대 4줄(넘으면 이 영역 안에서 세로 스크롤), 펼치면 화면의 46%까지
+  const fourH = rowsHeight(rows, TLROW.maxRows);
+  let visH = Math.min(bodyH, fourH);
+  if (S.tlExpand) visH = Math.min(bodyH, Math.max(fourH, Math.round(window.innerHeight * TLROW.expandRatio)));
+  const overflow = bodyH > visH + 0.5;
+
+  // 확장/축소 토글 버튼: 4줄을 넘을 때만(또는 펼친 상태면 다시 눌러 접을 수 있게) 보인다
+  const exp = $('#btnTlExpand');
+  if (exp) {
+    const showBtn = rows.length > TLROW.maxRows || S.tlExpand;
+    exp.classList.toggle('show', showBtn);
+    exp.classList.toggle('on', !!S.tlExpand);
+    exp.disabled = !overflow && !S.tlExpand;
+    exp.title = S.tlExpand ? '타임라인 접기' : '타임라인 펼치기';
+    exp.setAttribute('aria-label', exp.title);
+    exp.innerHTML = S.tlExpand
+      ? '<svg viewBox="0 0 24 24"><path d="M10 4v6H4"/><path d="M14 20v-6h6"/><path d="m10 10-6-6"/><path d="m14 14 6 6"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M4 10V4h6"/><path d="M20 14v6h-6"/><path d="m4 4 6 6"/><path d="m20 20-6-6"/></svg>';
+  }
+
+  // 레이어 수에 맞춰 타임라인 높이 조절(390px 한 화면 유지 · 4줄 이하면 내용만큼만)
   const tlEl = $('#timeline');
-  const wantH = clamp(19 + bodyH + 8, 112, TLROW.maxH);
+  const wantH = Math.round(19 + visH);
   if (!tlEl._h || Math.abs(tlEl._h - wantH) > 0.5) {
     tlEl._h = wantH;
     tlEl.style.height = wantH + 'px';
+    tlEl.classList.toggle('scrollable', overflow);
     requestAnimationFrame(() => { fitPreview(); scheduleTimeline(); });
+  } else {
+    tlEl.classList.toggle('scrollable', overflow);
   }
 
   let html = '';
@@ -3789,6 +3893,9 @@ function renderTimeline() {
   }
   $('#gutter').innerHTML = g;
   applyOffset();
+  // 줄이 줄어들면 스크롤 위치를 범위 안으로 되돌린다(라벨·트랙이 함께 움직이므로 어긋나지 않음)
+  const maxScroll = Math.max(0, bodyH - visH);
+  if (tlVScroll.scrollTop > maxScroll) tlVScroll.scrollTop = maxScroll;
   updateDelBtn();
 }
 
@@ -3845,18 +3952,84 @@ function setZoom(v) {
 $('#zoomIn').addEventListener('click', () => setZoom(S.pps * 1.45));
 $('#zoomOut').addEventListener('click', () => setZoom(S.pps / 1.45));
 
+/* ---------- 타임라인 펼치기 / 접기 ---------- */
+$('#btnTlExpand').addEventListener('click', () => {
+  S.tlExpand = !S.tlExpand;
+  renderTimeline();
+});
+
 tlBody.addEventListener('wheel', (e) => {
   e.preventDefault();
   if (e.ctrlKey || e.shiftKey) { setZoom(S.pps * (e.deltaY > 0 ? 0.9 : 1.1)); return; }
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) seekTo(S.t + e.deltaX / S.pps);
-  else setZoom(S.pps * (e.deltaY > 0 ? 0.92 : 1.08));
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { seekTo(S.t + e.deltaX / S.pps); return; }
+  // 트랙이 4줄을 넘어 세로로 넘칠 때는 휠을 세로 스크롤로 쓴다
+  const maxScroll = tlVScroll.scrollHeight - tlVScroll.clientHeight;
+  if (maxScroll > 1) { tlVScroll.scrollTop = clamp(tlVScroll.scrollTop + e.deltaY, 0, maxScroll); return; }
+  setZoom(S.pps * (e.deltaY > 0 ? 0.92 : 1.08));
 }, { passive: false });
 
 /* ---------- 포인터 제스처 ---------- */
 const TDRAG = {
   mode: null, c: null, kind: null, layer: null, edge: null, el: null,
   sx: 0, ox: 0, ostart: 0, odur: 0, oin: 0, osrc: 0, snap: null, moved: false, wasSel: false,
+  insertIdx: null,
 };
+
+/* ---------- 비디오 클립 순서 재정렬 (드래그) ---------- */
+// 드래그 중인 클립을 뺀 나머지를 순서대로 훑어, 클립 중심(centerT)이 들어갈 삽입 인덱스를 구한다.
+function videoInsertIndex(c, centerT) {
+  const rest = S.project.video.filter(x => x.id !== c.id);
+  for (let i = 0; i < rest.length; i++) {
+    const mid = (rest[i].start || 0) + (rest[i].dur || 0) / 2;
+    if (centerT < mid) return i;
+  }
+  return rest.length;
+}
+
+function dropIndicatorEl() {
+  let el = tlContent.querySelector('.drop-indicator');
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'drop-indicator';
+    tlContent.appendChild(el);
+  }
+  return el;
+}
+function showDropIndicator(c, idx) {
+  const rest = S.project.video.filter(x => x.id !== c.id);
+  let t = 0;
+  if (idx >= rest.length) {
+    t = rest.length ? (rest[rest.length - 1].start || 0) + (rest[rest.length - 1].dur || 0) : 0;
+  } else {
+    t = rest[idx].start || 0;
+  }
+  const row = rowsLayout()[0] || { y: TLROW.top, h: TLROW.h };
+  const el = dropIndicatorEl();
+  el.style.left = xOfTime(t) + 'px';
+  el.style.top = Math.max(0, row.y - 4) + 'px';
+  el.style.height = (row.h + 8) + 'px';
+  el.classList.add('show');
+}
+function hideDropIndicator() {
+  const el = tlContent.querySelector('.drop-indicator');
+  if (el) el.classList.remove('show');
+}
+
+// 배열에서 클립을 빼서 idx에 다시 끼워 넣고, 시작값을 배열 순서대로 다시 매긴다
+// (layoutVideo()가 시작값으로 정렬하므로 시작값을 먼저 맞춰야 순서가 되돌아가지 않는다)
+function reorderVideoClip(cid, idx) {
+  const v = S.project.video;
+  const from = v.findIndex(x => x.id === cid);
+  if (from < 0) return false;
+  if (idx == null) return false;
+  let to = clamp(idx, 0, v.length - 1);
+  if (to === from) return false;
+  const [item] = v.splice(from, 1);
+  v.splice(to, 0, item);
+  let t = 0;
+  for (const c of v) { c.start = round(t, 3); t += c.dur || 0; }
+  return true;
+}
 const SNAP_PX = 8;
 
 function snapTimes(excludeId) {
@@ -3910,6 +4083,7 @@ tlBody.addEventListener('pointerdown', (e) => {
     TDRAG.c = f.c; TDRAG.kind = f.kind; TDRAG.layer = f.layer;
     TDRAG.sx = e.clientX; TDRAG.ostart = f.c.start; TDRAG.odur = f.c.dur;
     TDRAG.oin = f.c.inPoint || 0; TDRAG.osrc = f.c.srcDur || f.c.dur;
+    TDRAG.insertIdx = null;
     if (trimEl) { TDRAG.mode = 'trim'; TDRAG.edge = trimEl.dataset.trim; }
     else { TDRAG.mode = 'move'; }
     return;
@@ -3944,6 +4118,8 @@ function handleTimelineMove(e) {
     return;
   }
   const c = TDRAG.c; if (!c) return;
+  // select() → renderTimeline 이 DOM을 다시 그리므로 끌고 있는 요소가 떨어졌으면 다시 찾는다
+  if (TDRAG.el && !TDRAG.el.isConnected) TDRAG.el = tlContent.querySelector('.clip[data-id="' + c.id + '"]');
   const dt = (e.clientX - TDRAG.sx) / S.pps;
   if (Math.abs(e.clientX - TDRAG.sx) > 3) TDRAG.moved = true;
   const cands = snapTimes(c.id);
@@ -3953,6 +4129,14 @@ function handleTimelineMove(e) {
     c.start = round(snapped, 3);
     // 드래프트 중에는 드래그 중인 클립만 가볍게 이동(전체 DOM 재생성 없음)
     if (TDRAG.el) TDRAG.el.style.left = xOfTime(c.start) + 'px';
+    if (TDRAG.kind === 'video' && TDRAG.moved) {
+      // 비디오 클립: 실제 순서가 바뀌므로 삽입 위치를 계산해 세로선으로 보여준다
+      const centerT = TDRAG.ostart + dt + TDRAG.odur / 2;
+      const idx = videoInsertIndex(c, centerT);
+      TDRAG.insertIdx = idx;
+      showDropIndicator(c, idx);
+      if (TDRAG.el) TDRAG.el.classList.add('dragging');
+    }
   } else if (TDRAG.mode === 'trim') {
     if (TDRAG.edge === 'l') {
       let ns = TDRAG.ostart + dt;
@@ -3994,7 +4178,13 @@ function endTimelineDrag() {
   const kind = TDRAG.kind, wasScrub = TDRAG.mode === 'scrub';
   const wasMove = TDRAG.mode === 'move', moved = !!TDRAG.moved, wasSel = !!TDRAG.wasSel;
   const cid = TDRAG.c ? TDRAG.c.id : null;
+  const insIdx = TDRAG.insertIdx;
+  const wasVideoMove = wasMove && kind === 'video' && moved;
+  if (TDRAG.el) TDRAG.el.classList.remove('dragging');
+  hideDropIndicator();
   TDRAG.mode = null; TDRAG.c = null; TDRAG.el = null; TDRAG.moved = false; TDRAG.wasSel = false;
+  TDRAG.insertIdx = null;
+  if (wasVideoMove && cid) reorderVideoClip(cid, insIdx);
   if (kind === 'video') layoutVideo();
   if (wasScrub) seekTo(S.t, { force: true, silent: true });
   else if (kind) commit();
@@ -4275,6 +4465,7 @@ function editPanel() {
     ${withAudio ? `<div class="btn-grid c2" style="margin:2px 0 6px">
       <button class="btn pri" data-act="extractAudio">🔊 오디오 분리</button>
       <button class="btn ghost" data-act="openSound">사운드 보기</button></div>` : ''}
+    ${k === 'video' && f.m && f.m.peaks ? `<button class="btn" style="width:100%;margin:0 0 8px" data-act="silenceCut">🔇 무음 자동 컷</button>` : ''}
     ${canSpeed ? speedBlock(c) : ''}
     ${isV && k === 'video' ? transBlock(c) : ''}
     ${k !== 'sub' && c.kind !== 'sticker' && c.kind !== 'mosaic' ? `
@@ -4301,15 +4492,20 @@ function soundPanel() {
     <button class="btn" data-act="pickBgm">＋ BGM 파일</button>
     <button class="btn" data-act="pickAudio">＋ 음성 파일</button>
   </div>
-  <div class="small" style="margin:2px 0 6px">효과음 8종 <b>Web Audio 합성</b> — 재생·내보내기에 그대로 반영</div>
-  <div class="sfx-grid">
-    ${SFX_LIST.map(s => `<button class="sfx" data-act="sfx" data-val="${s.id}">${s.label}</button>`).join('')}
+  <div class="small" style="margin:2px 0 6px">효과음 ${SFX_LIST.length}종 <b>Web Audio 합성</b> — 재생·내보내기에 그대로 반영</div>
+  <div class="sfx-row">
+    <select id="sfxSel" class="sfx-sel" aria-label="효과음 선택">
+      ${SFX_LIST.map(s => `<option value="${s.id}"${S.sfxSel === s.id ? ' selected' : ''}>${s.label}</option>`).join('')}
+    </select>
+    <button class="btn sm" data-act="sfxPreview">▶ 미리듣기</button>
+    <button class="btn sm pri" data-act="sfxAdd">＋ 추가</button>
   </div>
   <div class="rowline"></div>
   ${audioSel ? `
     <div class="small" style="margin-bottom:4px">선택: <b>${esc(audioSel.c.name || '클립')}</b></div>
     ${(audioSel.kind === 'video' || audioSel.kind === 'pip') && audioSel.m && audioSel.m.kind !== 'image'
       ? `<button class="btn pri" style="width:100%;margin-bottom:6px" data-act="extractAudio">🔊 이 영상의 오디오를 사운드 트랙으로 분리</button>` : ''}
+    ${audioSel.m && audioSel.m.peaks ? `<button class="btn" style="width:100%;margin-bottom:6px" data-act="silenceCut">🔇 무음 자동 컷</button>` : ''}
     <div class="field-row"><label>볼륨</label>
       <input type="range" min="0" max="150" value="${Math.round((audioSel.c.volume ?? 1) * 100)}" data-input="vol">
       <span class="val">${Math.round((audioSel.c.volume ?? 1) * 100)}%</span></div>
@@ -4743,6 +4939,7 @@ sheetBody.addEventListener('input', (e) => {
   renderNow(); scheduleTimeline();
 });
 sheetBody.addEventListener('change', (e) => {
+  if (e.target.id === 'sfxSel') { S.sfxSel = e.target.value; return; }
   const k = e.target.dataset.input;
   if (!k) return;
   if (k === 'subtext' || k === 'titletext' || k === 'titlebga' || k === 'titlesize' || k === 'bgcolor2') commit();
@@ -4774,10 +4971,18 @@ sheetBody.addEventListener('click', (e) => {
       afterEdit(); break;
 
     case 'sfx': addSfx(val); break;
+    case 'sfxPreview': previewSfx(sfxSelValue()); break;
+    case 'silenceCut': autoCutSilence(); break;
+    case 'sfxAdd': addSfx(sfxSelValue()); break;
     case 'selClip': select({ kind: 'audio', id: val }); break;
     case 'delAudio': {
       const i = S.project.audio.findIndex(a => a.id === val);
-      if (i >= 0) { S.project.audio.splice(i, 1); afterEdit(null); }
+      if (i >= 0) {
+        const lay = S.project.audio[i].layer;
+        S.project.audio.splice(i, 1);
+        hideLayerIfEmpty('audio', lay);
+        afterEdit(null);
+      }
       break;
     }
     case 'rec': startRecording(); break;
@@ -4917,8 +5122,10 @@ function deleteSelected() {
   if (!f) return;
   const i = f.arr.findIndex(x => x.id === f.c.id);
   if (i >= 0) f.arr.splice(i, 1);
+  const lay = f.kind === 'sub' ? f.layer : f.c.layer;
   S.sel = null;
   if (f.kind === 'video') layoutVideo();
+  else hideLayerIfEmpty(f.kind, lay);
   afterEdit(null);
   toast('삭제했어요');
 }
@@ -4956,6 +5163,12 @@ function addSubtitle(layerId) {
   openPanel('text', true);
   toast('자막을 추가했어요');
 }
+/* 사운드 패널: 콤보박스에서 고른 효과음 id */
+function sfxSelValue() {
+  const el = document.getElementById('sfxSel');
+  if (el && el.value) { S.sfxSel = el.value; return el.value; }
+  return S.sfxSel || (SFX_LIST[0] && SFX_LIST[0].id) || 'pop';
+}
 function addSfx(id) {
   const dur = (SFX[id] && SFX[id].duration) || 0.6;
   const c = {
@@ -4988,6 +5201,92 @@ function addMosaic() {
   afterEdit({ kind: 'pip', id: c.id });
   openPanel('mosaic', true);
   toast('모자이크를 추가했어요 · 캔버스에서 위치를 맞추세요');
+}
+/* ---------- 🔇 무음 자동 컷 ---------- */
+// peaks(정규화 진폭 300칸)를 보고 말이 없는 구간을 찾아 잘라낸 뒤, 남은 구간을 빈틈없이 이어 붙인다.
+const SIL = { th: 0.07, min: 0.45, pad: 0.12 };
+function silenceKeepSegments(peaks, src0, srcDur, mediaDur) {
+  const N = peaks.length;
+  const bin = (mediaDur || srcDur) / N;
+  const end = src0 + srcDur;
+  // 1) 클립 구간 안의 조용한 구간(연속 bin) 수집
+  const cuts = [];
+  let run = -1;
+  for (let i = 0; i <= N; i++) {
+    const t = i * bin;
+    if (i < N && t < src0) continue;
+    const quiet = i < N && t < end && peaks[i] < SIL.th;
+    if (quiet && run < 0) run = i;
+    if (!quiet && run >= 0) {
+      const a = Math.max(src0, run * bin), b = Math.min(end, i * bin);
+      // 앞뒤 여유(PAD)를 남기되, 클립 맨 앞/맨 뒤 무음은 통째로 잘라낸다
+      const atHead = (a - src0) < 0.02, atTail = (end - b) < 0.02;
+      const ca = atHead ? a : a + SIL.pad;
+      const cb = atTail ? b : b - SIL.pad;
+      if (cb - ca >= SIL.min) cuts.push([ca, cb]);
+      run = -1;
+    }
+  }
+  if (!cuts.length) return { cuts, segs: [] };
+  // 2) 잘라낸 구간의 여집합 = 남길 구간
+  const segs = [];
+  let a = src0;
+  for (const [ca, cb] of cuts) {
+    if (ca - a > 0.08) segs.push([a, ca]);
+    a = cb;
+  }
+  if (end - a > 0.08) segs.push([a, end]);
+  return { cuts, segs };
+}
+
+function autoCutSilence() {
+  const f = findClip(S.sel);
+  if (!f) { toast('클립을 먼저 선택하세요'); return false; }
+  const c = f.c, m = mediaOf(c);
+  if (!m) { toast('사진·카드·스티커에는 무음 구간이 없어요'); return false; }
+  if (c.kind === 'image' || c.kind === 'card' || c.kind === 'sticker' || c.kind === 'mosaic') {
+    toast('사진·카드·스티커에는 무음 구간이 없어요'); return false;
+  }
+  const peaks = c.sfx ? SFX_PEAKS[c.sfx] : m.peaks;
+  if (!peaks || !peaks.length) { toast('이 클립에는 오디오 정보가 없어 무음을 찾을 수 없어요'); return false; }
+
+  const rate = c.speed || 1;
+  const src0 = c.inPoint || 0;
+  const srcDur = c.srcDur || c.dur;
+  const { cuts, segs } = silenceKeepSegments(peaks, src0, srcDur, m.dur || srcDur);
+  if (!cuts.length || segs.length === 0) { toast('자를 무음 구간이 없어요'); return false; }
+
+  const made = segs.map(([a, b], i) => {
+    const nc = JSON.parse(JSON.stringify(c));
+    nc.id = uid(f.kind === 'audio' ? 'a_' : 'c_');
+    nc.inPoint = round(a, 3);
+    nc.srcDur = round(b - a, 3);
+    nc.dur = round((b - a) / rate, 3);
+    // 이어 붙인 조각 사이에는 페이드가 겹치지 않게 정리
+    if (i > 0) { nc.fadeIn = 0; nc.vFadeIn = 0; }
+    if (i < segs.length - 1) { nc.fadeOut = 0; nc.vFadeOut = 0; }
+    return nc;
+  });
+
+  if (f.kind === 'video') {
+    const idx = S.project.video.findIndex(x => x.id === c.id);
+    if (idx < 0) return false;
+    S.project.video.splice(idx, 1, ...made);
+    layoutVideo();
+  } else {
+    const idx = f.arr.findIndex(x => x.id === c.id);
+    if (idx < 0) return false;
+    // 오디오는 시작 위치부터 빈틈없이 이어 붙인다
+    let st = c.start;
+    for (const nc of made) { nc.start = round(st, 3); st += nc.dur; }
+    f.arr.splice(idx, 1, ...made);
+  }
+
+  const cutDur = cuts.reduce((s, [a, b]) => s + (b - a), 0);
+  const sel = f.kind === 'sub' ? { kind: 'sub', id: made[0].id, layer: f.layer } : { kind: f.kind, id: made[0].id };
+  afterEdit(sel);
+  toast(`무음 ${cuts.length}구간 잘라냈어요 · ${cutDur.toFixed(1)}초 단축`);
+  return true;
 }
 /* 영상의 오디오를 같은 구간의 사운드 클립으로 분리 */
 function extractAudio() {
@@ -5204,7 +5503,8 @@ function scheduleInto(ac, dest, fromT = 0) {
     const end = c.start + c.dur;
     if (end <= fromT) continue;
     const skipped = Math.max(0, fromT - c.start);
-    const when = (ac.currentTime === undefined) ? 0 : (fromT > 0 ? now + skipped : now);
+    // 시작 시각을 타임라인 위치 그대로 예약한다(아직 시작 전인 클립은 미래 시점)
+    const when = now + Math.max(0, c.start - fromT);
     const offset = (c.inPoint || 0) + skipped * (c.speed || 1);
     const remaining = c.dur - skipped;
     if (remaining <= 0.02) continue;
@@ -5215,7 +5515,7 @@ function scheduleInto(ac, dest, fromT = 0) {
       const g = ac.createGain();
       applyEnv(g, { volume, fadeIn: c.fadeIn, fadeOut: c.fadeOut }, when, skipped, remaining);
       src.connect(g); g.connect(dest);
-      src.start(when, clamp(offset, 0, Math.max(0, buf.duration - 0.01)), remaining);
+      src.start(when, clamp(offset, 0, Math.max(0, buf.duration - 0.01)), remaining * clampRate(c.speed));
     } catch (e) { }
   }
 }
@@ -5224,14 +5524,16 @@ async function mixAudioOffline(dur) {
   const sr = 48000;
   const oc = new OfflineAudioContext(2, Math.ceil(dur * sr), sr);
   for (const { c, buf, volume } of audioSources()) {
-    const remaining = Math.min(c.dur, Math.max(0, buf.duration - (c.inPoint || 0)));
+    const rate = clampRate(c.speed);
+    // 버퍼 시간(초) = 타임라인 길이 × 배속
+    const remaining = Math.min(c.dur * rate, Math.max(0, buf.duration - (c.inPoint || 0)));
     if (remaining <= 0.01) continue;
     try {
       const src = oc.createBufferSource();
       src.buffer = buf;
       src.playbackRate.value = clampRate(c.speed);
       const g = oc.createGain();
-      applyEnv(g, { volume, fadeIn: c.fadeIn, fadeOut: c.fadeOut }, Math.max(0.0001, c.start), 0, remaining);
+      applyEnv(g, { volume, fadeIn: c.fadeIn, fadeOut: c.fadeOut }, Math.max(0.0001, c.start), 0, c.dur);
       src.connect(g); g.connect(oc.destination);
       src.start(Math.max(0.0001, c.start), clamp(c.inPoint || 0, 0, Math.max(0, buf.duration - 0.01)), remaining);
     } catch (e) { }
@@ -5756,6 +6058,7 @@ window.__editor = {
   rows: () => rowsLayout().map(r => ({ kind: r.kind, layer: r.layer, label: r.label })),
   shrink: () => ({ pip: layerClips('pip', S.project.pipLayers[0]?.id).length, sub: layerClips('sub', S.project.subs[0]?.id).length }),
   lastExport: () => window.__lastExport || null,
+  silenceCut: autoCutSilence,
   selBox: () => (typeof selBox === 'function' ? selBox() : null),
   handles: () => (typeof handlePositions === 'function' && selBox() ? handlePositions(selBox()) : null),
   drag: () => (typeof CDRAG !== 'undefined' ? { mode: CDRAG.mode, kind: CDRAG.kind } : null),
