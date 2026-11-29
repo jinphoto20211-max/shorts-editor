@@ -85,9 +85,23 @@ input,select,textarea{font-family:inherit}
 #btnPlay{width:38px;height:32px;border-radius:10px;color:#fff;background:#23232d}
 #btnPlay svg{width:19px;height:19px;fill:currentColor;stroke:none}
 #btnPlay.on{background:var(--accent)}
+#stageActions{position:absolute;right:6px;top:44px;z-index:36;
+  display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#btnSplitSel,#btnDelSel{height:30px;padding:0 8px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:-.2px;
+  display:flex;align-items:center;gap:3px;white-space:nowrap;backdrop-filter:blur(4px);
+  box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#btnSplitSel{background:rgba(124,77,255,.24);color:#d7c8ff;box-shadow:0 0 0 1px rgba(124,77,255,.5) inset,0 4px 14px rgba(0,0,0,.45)}
+#btnSplitSel:active{background:rgba(124,77,255,.42)}
+#btnDelSel{background:rgba(255,77,109,.18);color:#ff9aac;box-shadow:0 0 0 1px rgba(255,77,109,.45) inset,0 4px 14px rgba(0,0,0,.45)}
+#btnDelSel:active{background:rgba(255,77,109,.34)}
+.vis-off{visibility:hidden !important;pointer-events:none !important}
 
 /* ---------- 타임라인 ---------- */
-#timeline{flex:0 0 158px;height:158px;display:flex;flex-direction:column;background:#101015;position:relative;overflow:hidden}
+#timeline{flex:0 0 auto;height:158px;display:flex;flex-direction:column;background:#101015;position:relative;overflow:hidden}
+#btnAddLayer{position:absolute;left:4px;top:1px;height:16px;padding:0 6px;border-radius:6px;z-index:20;
+  background:#26232f;color:#cfc0ff;font-size:9.5px;font-weight:700;letter-spacing:-.2px;
+  border:1px solid #3a3350;display:flex;align-items:center}
+#btnAddLayer:active{background:#332c46}
 #ruler{height:19px;flex:0 0 19px;position:relative;overflow:hidden;background:#0d0d12;
   border-bottom:1px solid #1a1a22;cursor:ew-resize}
 #ruler .tick{position:absolute;top:0;bottom:0;width:1px;background:#26262f}
@@ -116,17 +130,20 @@ input,select,textarea{font-family:inherit}
 .clip .trim::after{content:'';width:3px;height:11px;border-radius:2px;background:rgba(255,255,255,.75)}
 .clip .badge{position:absolute;right:4px;top:2px;z-index:3;font-size:8px;color:#fff;background:rgba(0,0,0,.45);
   border-radius:4px;padding:0 3px}
-#gutter{position:absolute;left:0;top:0;bottom:0;width:64px;z-index:12;pointer-events:none;
-  background:linear-gradient(90deg,rgba(13,13,18,.97) 72%,rgba(13,13,18,.72) 100%)}
-#gutter .glabel{position:absolute;left:3px;display:flex;align-items:center;gap:3px;height:26px;font-size:9px;
+#gutter{position:absolute;left:0;top:0;bottom:0;width:80px;z-index:12;pointer-events:none;
+  background:linear-gradient(90deg,rgba(13,13,18,.97) 78%,rgba(13,13,18,.72) 100%)}
+#gutter .glabel{position:absolute;left:4px;display:flex;align-items:center;gap:3px;height:26px;font-size:9px;
   color:#a9a9b8;pointer-events:auto}
 #gutter .glabel.sub{height:22px}
-#gutter .glabel svg{width:11px;height:11px;fill:none;stroke:#9c9cae;stroke-width:1.6}
-#gutter .glabel span{max-width:30px;overflow:hidden;white-space:nowrap;font-size:8.5px;letter-spacing:-.2px}
-#gutter .mute{width:15px;height:15px;border-radius:4px;background:#22222c;display:flex;align-items:center;
-  justify-content:center;color:#9a9aa8;flex:0 0 15px}
+#gutter .glabel svg{width:11px;height:11px;fill:none;stroke:#9c9cae;stroke-width:1.6;flex:0 0 11px}
+#gutter .glabel span{max-width:40px;overflow:hidden;white-space:nowrap;font-size:9px;letter-spacing:-.2px}
+#gutter .mute{width:16px;height:16px;border-radius:4px;background:#22222c;display:flex;align-items:center;
+  justify-content:center;color:#9a9aa8;flex:0 0 16px}
 #gutter .mute svg{width:9px;height:9px;stroke-width:2}
 #gutter .mute.on{background:var(--accent-soft);color:#c9b8ff}
+#gutter .del{width:16px;height:16px;border-radius:4px;background:rgba(255,77,109,.16);color:#ff8fa3;
+  display:flex;align-items:center;justify-content:center;flex:0 0 16px;font-size:11px;line-height:1;font-weight:700}
+#gutter .del:active{background:rgba(255,77,109,.34)}
 #playhead{position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:#fff;z-index:14;pointer-events:none;
   box-shadow:0 0 8px rgba(255,255,255,.5)}
 #playhead::before{content:'';position:absolute;top:0;left:-4px;width:10px;height:10px;border-radius:0 0 5px 5px;background:#fff}
@@ -237,6 +254,38 @@ textarea{resize:none;line-height:1.35}
 #addSheet b{font-size:12.5px}
 #addSheet span{font-size:10px;color:#8e8e9c}
 
+/* ---------- 레이어 추가 팝오버 ---------- */
+#layerSheet{position:absolute;left:8px;bottom:196px;z-index:46;background:#20202a;border:1px solid #34343f;
+  border-radius:13px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 14px 34px rgba(0,0,0,.6);min-width:148px}
+#layerSheet button{display:flex;align-items:baseline;gap:7px;padding:9px 12px;border-radius:9px;font-size:12px;color:#e8e8f0}
+#layerSheet button:active{background:#2c2c38}
+#layerSheet b{font-size:12.5px}
+#layerSheet span{font-size:10px;color:#8e8e9c}
+
+/* ---------- 부드러운 전환 · 터치 피드백 ---------- */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes swapIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+#sheet{opacity:0;transition:transform 240ms cubic-bezier(.22,1,.36,1),opacity 200ms ease,visibility 240ms}
+#sheet.open{opacity:1}
+#sheetBody.swap{animation:swapIn .18s ease-out}
+#modal:not(.hidden){animation:fadeIn .18s ease}
+#modal:not(.hidden) .modal-card{animation:popIn .22s cubic-bezier(.22,1,.36,1)}
+#menu:not(.hidden){animation:dropIn .16s ease}
+#addSheet:not(.hidden),#layerSheet:not(.hidden){animation:popIn .16s ease}
+#btnSplitSel,#btnDelSel{transition:opacity .18s ease,visibility .18s,transform .12s ease-out}
+.vis-off{opacity:0;visibility:hidden !important;pointer-events:none !important;transform:translateY(-4px)}
+.tool,.btn,.chip,.sfx,.stk,.pb-btn,.tb-ghost,.swatch,#btnAddLayer{transition:transform .12s ease-out,background-color .12s ease-out,opacity .16s ease}
+.tool:active,.btn:active,.chip:active,.sfx:active,.stk:active,.pb-btn:active,.tb-ghost:active,.swatch:active,#btnAddLayer:active,#btnDelSel:active,#btnSplitSel:active{transform:scale(.96)}
+.clip{transition:box-shadow .16s ease}
+#gutter .glabel{transition:opacity .16s ease,background-color .16s ease}
+#gutter .mute,#gutter .del{transition:background-color .14s ease,transform .12s ease}
+#gutter .mute:active,#gutter .del:active{transform:scale(.9)}
+#sheetBody{overscroll-behavior:contain;scroll-behavior:smooth;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#ruler{touch-action:none}
+#tlContent{will-change:transform}
+
 </style>
 </head>
 <body>
@@ -263,6 +312,10 @@ textarea{resize:none;line-height:1.35}
   <!-- 2. 9:16 미리보기 -->
   <main id="stage">
     <canvas id="preview" width="720" height="1280"></canvas>
+    <div id="stageActions">
+      <button id="btnSplitSel" class="vis-off" title="플레이헤드에서 자르기">✂ 분할</button>
+      <button id="btnDelSel" class="vis-off" title="선택한 요소 삭제">🗑 삭제</button>
+    </div>
     <div id="emptyHint" class="hint">
       <div class="big">＋</div>
       <strong>음성만으로도 바로 시작할 수 있어요</strong>
@@ -284,6 +337,7 @@ textarea{resize:none;line-height:1.35}
 
   <!-- 4. 멀티트랙 타임라인 -->
   <section id="timeline">
+    <button id="btnAddLayer" aria-label="레이어 추가">＋ 레이어</button>
     <div id="ruler"></div>
     <div id="zoomCtl"><button id="zoomOut" aria-label="축소">−</button><button id="zoomIn" aria-label="확대">+</button></div>
     <div id="tlBody">
@@ -305,6 +359,13 @@ textarea{resize:none;line-height:1.35}
     <button data-add="gallery"><b>갤러리</b><span>사진 · 영상</span></button>
     <button data-add="audio"><b>음성</b><span>m4a · mp3 · wav</span></button>
     <button data-add="bgm"><b>BGM</b><span>배경 음악</span></button>
+  </div>
+
+  <!-- 레이어 추가 시트 -->
+  <div id="layerSheet" class="hidden">
+    <button data-layer-add="sub"><b>＋ 자막 줄</b><span>새 자막 레이어</span></button>
+    <button data-layer-add="pip"><b>＋ PIP 레이어</b><span>새 겹침 레이어</span></button>
+    <button data-layer-add="audio"><b>＋ 사운드 트랙</b><span>새 오디오 트랙</span></button>
   </div>
 
   <div id="restoreBar" class="hidden">
@@ -378,17 +439,136 @@ const SFX_LIST = [
   { id: 'beep', label: '삐' }, { id: 'dun', label: '두둥' }, { id: 'tick', label: '틱' }, { id: 'thud', label: '쿵' },
 ];
 
-/* ---------- 프로젝트 모델 ---------- */
+/* ---------- 프로젝트 모델 ----------
+   레이어(트랙)는 비디오 / PIP / 자막 / 사운드 4종.
+   PIP·자막·사운드는 레이어를 무제한으로 쌓을 수 있고,
+   내용이 없거나 직접 추가하지 않은 레이어는 타임라인에 표시하지 않는다(비타 스타일).
+*/
 function newProject() {
   return {
-    v: 1, name: '숏츠 프로젝트', res: 720, fps: 30, createdAt: Date.now(),
+    v: 2, name: '숏츠 프로젝트', res: 720, fps: 30, createdAt: Date.now(),
     title: { on: true, text: '', color: '#ffffff', bg: '#000000', bgA: 0.35, size: 54, font: 'Black Han Sans' },
     bg: { mode: 'blur', color: '#14141a' },
-    subs: [{ id: 'L1', name: '자막1' }, { id: 'L2', name: '자막2' }],
-    subClips: { L1: [], L2: [] },
+    subs: [{ id: 'L1', name: '자막 1', hidden: false, open: false }],
+    subClips: { L1: [] },
+    pipLayers: [{ id: 'P1', name: 'PIP 1', hidden: false, open: false }],
+    audioLayers: [{ id: 'A1', name: '사운드 1', hidden: false, open: false }],
     video: [], pip: [], audio: [],
     mute: { video: false, audio: false },
   };
+}
+
+/* ---------- 레이어(트랙) 유틸 ---------- */
+const LAYER_DEF = {
+  sub: { list: 'subs', prefix: '자막', pre: 'L' },
+  pip: { list: 'pipLayers', prefix: 'PIP', pre: 'P' },
+  audio: { list: 'audioLayers', prefix: '사운드', pre: 'A' },
+};
+function layersOf(kind) {
+  const p = S.project;
+  if (!p) return [];
+  const list = p[LAYER_DEF[kind].list];
+  return Array.isArray(list) ? list : [];
+}
+function layerClips(kind, layerId) {
+  const p = S.project;
+  if (!p) return [];
+  if (kind === 'sub') return p.subClips[layerId] || [];
+  return (p[kind] || []).filter(c => c.layer === layerId);
+}
+/* 타임라인에 줄이 보이는 레이어: 클립이 있거나, 사용자가 직접 추가한 레이어 */
+function layerShown(kind, layer) {
+  return !!layer && (!!layer.open || layerClips(kind, layer.id).length > 0);
+}
+function layerPos(kind, id) {
+  const i = layersOf(kind).findIndex(l => l.id === id);
+  return i < 0 ? 0 : i;
+}
+function renumberLayers(kind) {
+  const def = LAYER_DEF[kind];
+  layersOf(kind).forEach((l, i) => { l.name = def.prefix + ' ' + (i + 1); });
+}
+function addLayer(kind) {
+  const p = S.project;
+  const def = LAYER_DEF[kind];
+  const id = def.pre + uid('');
+  const layer = { id, name: '', hidden: false, open: true };
+  layersOf(kind).push(layer);
+  if (kind === 'sub') p.subClips[id] = [];
+  renumberLayers(kind);
+  return layer;
+}
+/* 빈 레이어만 삭제 가능(클립이 있는 트랙·마지막 1개 레이어는 보호) */
+function canRemoveLayer(kind, id) {
+  return layersOf(kind).length > 1 && layerClips(kind, id).length === 0;
+}
+function removeLayer(kind, id) {
+  if (!canRemoveLayer(kind, id)) return false;
+  const list = layersOf(kind);
+  const i = list.findIndex(l => l.id === id);
+  if (i < 0) return false;
+  list.splice(i, 1);
+  if (kind === 'sub') delete S.project.subClips[id];
+  if (S.sel && S.sel.layer === id) S.sel = null;
+  if (S.layerSel[kind] === id) S.layerSel[kind] = null;
+  renumberLayers(kind);
+  return true;
+}
+function layerOverlaps(kind, id, s, e) {
+  return layerClips(kind, id).some(c => s < (c.start + c.dur) - 1e-6 && e > c.start + 1e-6);
+}
+/* 같은 시간대에 이미 클립이 있으면 다음 빈 레이어, 없으면 새 레이어를 만든다 */
+function pickLayer(kind, t, dur, preferred) {
+  const s = Math.max(0, t), e = s + Math.max(0.3, dur || 1);
+  const list = layersOf(kind);
+  if (preferred) {
+    const pl = list.find(l => l.id === preferred);
+    if (pl && !layerOverlaps(kind, pl.id, s, e)) return pl.id;
+  }
+  for (const l of list) if (!layerOverlaps(kind, l.id, s, e)) return l.id;
+  return addLayer(kind).id;
+}
+function moveLayer(kind, id, dir) {
+  const list = layersOf(kind);
+  const i = list.findIndex(l => l.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return false;
+  const [x] = list.splice(i, 1);
+  list.splice(j, 0, x);
+  renumberLayers(kind);
+  return true;
+}
+
+/* 구버전 자동저장/JSON을 새 레이어 구조로 변환 */
+function normalizeProject(p) {
+  if (!p) return p;
+  p.mute = Object.assign({ video: false, audio: false }, p.mute || {});
+  p.video = Array.isArray(p.video) ? p.video : [];
+  p.pip = Array.isArray(p.pip) ? p.pip : [];
+  p.audio = Array.isArray(p.audio) ? p.audio : [];
+  p.subClips = p.subClips || {};
+  if (!Array.isArray(p.subs) || !p.subs.length) p.subs = [{ id: 'L1', name: '자막 1' }];
+  p.subs = p.subs.filter(l => l && l.id)
+    .map(l => ({ id: l.id, name: l.name || '자막', hidden: !!l.hidden, open: !!l.open }));
+  if (!p.subs.length) p.subs = [{ id: 'L1', name: '자막 1', hidden: false, open: false }];
+  for (const l of p.subs) if (!Array.isArray(p.subClips[l.id])) p.subClips[l.id] = [];
+  for (const k of Object.keys(p.subClips)) if (!p.subs.some(l => l.id === k)) delete p.subClips[k];
+
+  if (!Array.isArray(p.pipLayers) || !p.pipLayers.length) p.pipLayers = [{ id: 'P1', name: 'PIP 1' }];
+  p.pipLayers = p.pipLayers.filter(l => l && l.id)
+    .map(l => ({ id: l.id, name: l.name || 'PIP', hidden: !!l.hidden, open: !!l.open }));
+  if (!p.pipLayers.length) p.pipLayers = [{ id: 'P1', name: 'PIP 1', hidden: false, open: false }];
+
+  if (!Array.isArray(p.audioLayers) || !p.audioLayers.length) p.audioLayers = [{ id: 'A1', name: '사운드 1' }];
+  p.audioLayers = p.audioLayers.filter(l => l && l.id)
+    .map(l => ({ id: l.id, name: l.name || '사운드', hidden: !!l.hidden, open: !!l.open }));
+  if (!p.audioLayers.length) p.audioLayers = [{ id: 'A1', name: '사운드 1', hidden: false, open: false }];
+
+  for (const c of p.pip) if (!p.pipLayers.some(l => l.id === c.layer)) c.layer = p.pipLayers[0].id;
+  for (const c of p.audio) if (!p.audioLayers.some(l => l.id === c.layer)) c.layer = p.audioLayers[0].id;
+
+  renumberLayers('sub'); renumberLayers('pip'); renumberLayers('audio');
+  return p;
 }
 
 const S = {
@@ -400,6 +580,7 @@ const S = {
   pps: 48,
   sheet: null,
   rec: { active: false, rec: null, chunks: [], start: 0, stream: null, timer: null },
+  layerSel: { pip: null, audio: null },   // 새 클립을 넣을 레이어
   exporting: false,
   hitboxes: [],
   guides: [],
@@ -426,7 +607,7 @@ function commit() {
   scheduleAutosave();
 }
 function applySnapshot(str) {
-  S.project = JSON.parse(str);
+  S.project = normalizeProject(JSON.parse(str));
   S.sel = null;
   S.t = clamp(S.t, 0, totalDuration());
   syncResSelect();
@@ -478,7 +659,15 @@ function findClip(sel) {
   }
   return null;
 }
-function select(sel) { S.sel = sel; scheduleTimeline(); renderNow(); if (S.sheet === 'edit' || S.sheet === 'text' || S.sheet === 'sound' || S.sheet === 'pip') openPanel(S.sheet, true); }
+function select(sel) {
+  S.sel = sel;
+  if (sel && (sel.kind === 'pip' || sel.kind === 'audio')) {
+    const c = (S.project.pip.find(x => x.id === sel.id) || S.project.audio.find(x => x.id === sel.id));
+    if (c && c.layer) S.layerSel[sel.kind] = c.layer;
+  }
+  scheduleTimeline(); renderNow();
+  if (S.sheet === 'edit' || S.sheet === 'text' || S.sheet === 'sound' || S.sheet === 'pip') openPanel(S.sheet, true);
+}
 
 function layoutVideo() {
   const v = S.project.video;
@@ -657,12 +846,17 @@ async function addFiles(files, target = 'auto') {
     const isAudio = m.kind === 'audio';
     const wantPip = target === 'pip';
     if (wantPip) {
-      const c = pipClipFromMedia(m, S.t); p.pip.push(c); sel = { kind: 'pip', id: c.id };
+      const c = pipClipFromMedia(m, S.t);
+      const lay = pickLayer('pip', c.start, c.dur, S.layerSel.pip);
+      c.layer = lay; S.layerSel.pip = lay;
+      p.pip.push(c); sel = { kind: 'pip', id: c.id };
       continue;
     }
     if (isAudio) {
       const at = target === 'bgm' ? Math.max(S.t, 0) : Math.max(0, S.t);
       const c = audioClipFromMedia(m, at, target === 'bgm' || m.kind === 'audio' && /bgm|music|음악/i.test(m.name));
+      const lay = pickLayer('audio', c.start, c.dur, S.layerSel.audio);
+      c.layer = lay; S.layerSel.audio = lay;
       p.audio.push(c);
       // 음성 단독 시작: 비디오 트랙이 비어 있으면 음성 길이만큼 배경 카드 자동 배치
       if (!p.video.length) {
@@ -769,7 +963,7 @@ async function restoreProject() {
       S.storedMedia.add(k);
     } catch (e) { console.warn('media restore fail', k, e); }
   }
-  S.project = obj;
+  S.project = normalizeProject(obj);
   // 누락 미디어 정리
   cleanupMissingMedia();
   syncResSelect();
@@ -779,7 +973,7 @@ async function restoreProject() {
   return true;
 }
 function cleanupMissingMedia() {
-  const p = S.project;
+  const p = normalizeProject(S.project);
   const keep = c => c && c.mediaId && S.media.has(c.mediaId);
   p.video = p.video.filter(c => c.kind === 'card' || keep(c));
   p.pip = p.pip.filter(c => c.kind === 'sticker' || keep(c));
@@ -819,7 +1013,7 @@ async function importJSON(file) {
     if (!obj || !obj.project || !obj.project.subs) throw new Error('형식 오류');
     pauseIfPlaying();
     await IDB.clear('media'); S.storedMedia.clear(); S.media.clear();
-    S.project = obj.project;
+    S.project = normalizeProject(obj.project);
     for (const [id, row] of Object.entries(obj.media || {})) {
       const blob = dataURLToBlob(row.data);
       const f = new File([blob], row.name || 'media', { type: row.type || blob.type });
@@ -947,16 +1141,20 @@ function renderFrame(ctx, t, scale, withSelection = false) {
     }
   }
 
-  // PIP / 스티커
+  // PIP / 스티커 — PIP 1(아래) → PIP 2 → … 순서로 쌓임(z-index)
   const hb = [];
-  for (const c of p.pip) {
-    if (!activeAt(c, t)) continue;
-    if (c.kind === 'sticker') drawStickerClip(ctx, c);
-    else drawPipClip(ctx, c);
-    hb.push({ kind: 'pip', id: c.id, cx: c.x, cy: c.y, w: c.w, h: c.h, rot: (c.rot || 0) * Math.PI / 180 });
+  for (const layer of (p.pipLayers || [])) {
+    if (layer.hidden) continue;
+    for (const c of p.pip) {
+      if (c.layer !== layer.id) continue;
+      if (!activeAt(c, t)) continue;
+      if (c.kind === 'sticker') drawStickerClip(ctx, c);
+      else drawPipClip(ctx, c);
+      hb.push({ kind: 'pip', id: c.id, layer: layer.id, cx: c.x, cy: c.y, w: c.w, h: c.h, rot: (c.rot || 0) * Math.PI / 180 });
+    }
   }
 
-  // 자막 (레이어 순서대로 위로 쌓임)
+  // 자막 — 자막 1(아래) → 자막 2 → … 순서로 쌓임(z-index)
   for (const layer of p.subs) {
     if (layer.hidden) continue;
     const arr = p.subClips[layer.id] || [];
@@ -1308,6 +1506,7 @@ function renderNow() {
   renderFrame(pctx, S.t, previewScale, true);
   $('#timeNow').textContent = mmss(S.t);
   $('#timeTot').textContent = mmss(totalDuration());
+  if (typeof updateActionBtns === 'function') updateActionBtns();
 }
 function scheduleRender() {
   if (rafRender) return;
@@ -1374,17 +1573,22 @@ function stopPreviewAudio() {
   liveAudio = [];
 }
 
-function syncPlaybackMedia(t) {
+let lastVideoSeek = 0;
+function syncPlaybackMedia(t, force = false) {
   const want = new Map();
-  const put = (arr) => {
+  const hiddenPip = new Set(layersOf('pip').filter(l => l.hidden).map(l => l.id));
+  const put = (arr, checkLayer) => {
     for (const c of arr) {
+      if (checkLayer && hiddenPip.has(c.layer)) continue;
       if (!activeAt(c, t)) continue;
       const m = mediaOf(c);
       if (!m || m.kind !== 'video') continue;
       want.set(m.id, clamp((c.inPoint || 0) + (t - c.start) * (c.speed || 1), 0, Math.max(0, (m.dur || 0) - 0.02)));
     }
   };
-  put(S.project.video); put(S.project.pip);
+  put(S.project.video, false); put(S.project.pip, true);
+  const now = performance.now();
+  const canSeek = force || now - lastVideoSeek > 70;
   for (const [id, m] of S.media) {
     if (m.kind !== 'video' || !m.el) continue;
     const el = m.el;
@@ -1395,7 +1599,8 @@ function syncPlaybackMedia(t) {
         if (Math.abs(el.currentTime - w) > 0.3) el.currentTime = w;
       } else {
         if (!el.paused) el.pause();
-        if (Math.abs(el.currentTime - w) > 0.05) { try { el.currentTime = w; } catch (e) { } }
+        // 연속 스크럽 중에는 70ms 간격으로만 seek (UI는 60fps로 즉시 반응)
+        if (canSeek && Math.abs(el.currentTime - w) > 0.05) { lastVideoSeek = now; try { el.currentTime = w; } catch (e) { } }
       }
     } else if (!el.paused) el.pause();
   }
@@ -1431,7 +1636,7 @@ function togglePlay(force) {
     }
     S.t = t;
     renderNow();
-    if (Math.floor(t * 30) % 2 === 0) scheduleTimelineTime();
+    scheduleTimelineTime();   // 매 프레임(60fps) 플레이헤드·트랙 갱신
     playRaf = requestAnimationFrame(tick);
   };
   playRaf = requestAnimationFrame(tick);
@@ -1448,7 +1653,7 @@ function seekTo(t, opts = {}) {
     playStartWall = performance.now(); playStartT = S.t;
     scheduleAudioPreview(S.t);
   }
-  syncPlaybackMedia(S.t);
+  syncPlaybackMedia(S.t, !!opts.force);
   renderNow();
   if (!opts.silent) scheduleTimelineTime();
 }
@@ -1584,10 +1789,10 @@ function hitTestAt(x, y) {
 }
 
 /* =========================================================
-   05 timeline (멀티트랙 · 멀티 자막 레이어 · 스크럽/트림/줌/스냅)
+   05 timeline (레이어형 멀티트랙 · 스크럽/트림/줌/스냅)
    ========================================================= */
 
-const TLROW = { h: 26, subH: 22, gap: 3, top: 2 };
+const TLROW = { h: 24, subH: 22, gap: 3, top: 2, maxH: 252 };
 const tlContent = $('#tlContent');
 const tlBody = $('#tlBody');
 const tlScroller = $('#tlScroller');
@@ -1600,25 +1805,37 @@ const TRACK_ICON = {
   sub: '<svg viewBox="0 0 24 24"><path d="M3 5h18v12H3z"/><path d="M7 14h4M13 14h4"/></svg>',
   audio: '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>',
 };
+const EYE_ICON = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+const EYE_OFF_ICON = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.2A9.7 9.7 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.9"/><path d="M6.3 8.1A16.6 16.6 0 0 0 2 12s3.5 6 10 6a9.4 9.4 0 0 0 3.9-.8"/></svg>';
+const SPK_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg>';
+const SPK_OFF_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>';
 
+/* ---------- 줄 배치 (내용이 있는 레이어만) ---------- */
 function rowsLayout() {
-  const p = S.project, rows = [];
+  const p = S.project, list = [];
+  list.push({ kind: 'video', label: '비디오', h: TLROW.h });
+  for (const l of p.pipLayers) if (layerShown('pip', l)) list.push({ kind: 'pip', layer: l.id, label: l.name, h: TLROW.h });
+  for (const l of p.subs) if (layerShown('sub', l)) list.push({ kind: 'sub', layer: l.id, label: l.name, h: TLROW.subH });
+  for (const l of p.audioLayers) if (layerShown('audio', l)) list.push({ kind: 'audio', layer: l.id, label: l.name, h: TLROW.h });
+
+  const avail = TLROW.maxH - 19 - 8 - TLROW.top;
+  const need = list.reduce((s, r) => s + r.h, 0) + TLROW.gap * (list.length - 1);
+  const k = need > avail ? Math.max(0.5, avail / need) : 1;
   let y = TLROW.top;
-  rows.push({ kind: 'video', label: '비디오', y, h: TLROW.h });
-  y += TLROW.h + TLROW.gap;
-  rows.push({ kind: 'pip', label: 'PIP', y, h: TLROW.h });
-  y += TLROW.h + TLROW.gap;
-  for (const l of p.subs) { rows.push({ kind: 'sub', layer: l.id, label: l.name, y, h: TLROW.subH }); y += TLROW.subH + TLROW.gap; }
-  rows.push({ kind: 'audio', label: '오디오', y, h: TLROW.h });
+  const rows = [];
+  for (const r of list) {
+    r.h = Math.max(12, Math.round(r.h * k));
+    r.y = y;
+    y += r.h + TLROW.gap;
+    rows.push(r);
+  }
   return rows;
 }
 
 function clipsForRow(row) {
-  const p = S.project;
-  if (row.kind === 'video') return p.video;
-  if (row.kind === 'pip') return p.pip;
-  if (row.kind === 'audio') return p.audio;
-  return p.subClips[row.layer] || [];
+  if (row.kind === 'sub') return S.project.subClips[row.layer] || [];
+  if (row.layer) return layerClips(row.kind, row.layer);
+  return S.project[row.kind] || [];
 }
 
 function clipColorClass(c) {
@@ -1635,11 +1852,14 @@ function xOfTime(t) { return t * S.pps; }
 
 ruler.addEventListener('pointerdown', (e) => {
   if (!S.project) return;
+  if (e.target.closest('#btnAddLayer') || e.target.closest('#zoomCtl')) return;
   ruler.setPointerCapture(e.pointerId);
   const r = ruler.getBoundingClientRect();
-  const seek = (clientX) => seekTo(clamp(S.t + (clientX - r.left - r.width / 2) / S.pps, 0, totalDuration()));
-  seek(e.clientX);
-  const move = (ev) => seek(ev.clientX);
+  const center = r.left + r.width / 2;
+  const base = clamp(S.t + (e.clientX - center) / S.pps, 0, totalDuration());
+  const x0 = e.clientX;
+  seek(base);
+  const move = (ev) => seek(clamp(base + (ev.clientX - x0) / S.pps, 0, totalDuration()));
   const up = () => { ruler.removeEventListener('pointermove', move); ruler.removeEventListener('pointerup', up); scheduleTimeline(); };
   ruler.addEventListener('pointermove', move);
   ruler.addEventListener('pointerup', up);
@@ -1647,8 +1867,10 @@ ruler.addEventListener('pointerdown', (e) => {
 
 function applyOffset() {
   const W = tlBody.clientWidth || 390;
-  tlContent.style.transform = `translateX(${(W / 2 - S.t * S.pps).toFixed(1)}px)`;
-  renderRuler();
+  tlContent.style.transform = `translate3d(${(W / 2 - S.t * S.pps).toFixed(1)}px,0,0)`;
+  // 눈금자는 90ms 간격으로만 다시 그려 60fps 재생 중 부하를 줄인다
+  const now = performance.now();
+  if (now - (applyOffset._rt || 0) > 90) { applyOffset._rt = now; renderRuler(); }
 }
 
 function renderRuler() {
@@ -1702,11 +1924,22 @@ function renderTimeline() {
   if (!p) return;
   const rows = rowsLayout();
   const dur = totalDuration();
+  const lastRow = rows[rows.length - 1];
+  const bodyH = Math.max(40, lastRow ? lastRow.y + lastRow.h + TLROW.top : 40);
   tlContent.style.width = Math.max(2600, (dur + 60) * S.pps) + 'px';
+  tlContent.style.height = bodyH + 'px';
+
+  // 레이어 수에 맞춰 타임라인 높이 조절(390px 한 화면 유지)
+  const tlEl = $('#timeline');
+  const wantH = clamp(19 + bodyH + 8, 112, TLROW.maxH);
+  if (!tlEl._h || Math.abs(tlEl._h - wantH) > 0.5) {
+    tlEl._h = wantH;
+    tlEl.style.height = wantH + 'px';
+    requestAnimationFrame(() => { fitPreview(); scheduleTimeline(); });
+  }
+
   let html = '';
-  const rowY = {};
   for (const r of rows) {
-    rowY[r.kind + (r.layer || '')] = r;
     html += `<div class="trow lane ${r.kind === 'sub' ? 'sub' : ''}" style="top:${r.y}px;height:${r.h}px"></div>`;
   }
   // 클립
@@ -1749,24 +1982,28 @@ function renderTimeline() {
     paintWave(cv, peaks, c, dur);
   }
 
-  // 트랙 라벨 + 음소거
+  // 트랙 라벨 + 표시/음소거 + 빈 레이어 삭제(×)
   let g = '';
   for (const r of rows) {
-    const isSub = r.kind === 'sub';
-    const layerObj = isSub ? p.subs.find(l => l.id === r.layer) : null;
-    const muted = isSub ? !!(layerObj && layerObj.hidden)
-      : r.kind === 'video' ? !!p.mute.video : r.kind === 'audio' ? !!p.mute.audio : !!p.mute.pip;
-    g += `<div class="glabel ${isSub ? 'sub' : ''}" style="top:${r.y}px">
+    const isLayer = r.kind !== 'video';
+    const layerObj = isLayer ? layersOf(r.kind).find(l => l.id === r.layer) : null;
+    const empty = isLayer ? layerClips(r.kind, r.layer).length === 0 : false;
+    const removable = isLayer && empty && layersOf(r.kind).length > 1;
+    const masterOff = r.kind === 'audio' ? !!p.mute.audio : r.kind === 'video' ? !!p.mute.video : false;
+    const off = isLayer ? (!!(layerObj && layerObj.hidden) || masterOff) : masterOff;
+    const eye = r.kind === 'sub' || r.kind === 'pip';
+    const icon = eye ? (off ? EYE_OFF_ICON : EYE_ICON) : (off ? SPK_OFF_ICON : SPK_ICON);
+    const btn = removable
+      ? `<button class="del" data-dellayer="${r.kind}" data-layer="${r.layer}" title="빈 ${esc(r.label)} 삭제">×</button>`
+      : `<button class="mute ${off ? 'on' : ''}" data-mute="${r.kind}" ${isLayer ? `data-layer="${r.layer}"` : ''}>${icon}</button>`;
+    g += `<div class="glabel ${r.kind === 'sub' ? 'sub' : ''}" style="top:${r.y}px;height:${r.h}px">
       ${TRACK_ICON[r.kind]}
       <span>${esc(r.label)}</span>
-      <button class="mute ${muted ? 'on' : ''}" data-mute="${r.kind}" ${isSub ? `data-layer="${r.layer}"` : ''}>
-        ${isSub ? '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>'
-      : muted ? '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>'
-        : '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg>'}
-      </button></div>`;
+      ${btn}</div>`;
   }
   $('#gutter').innerHTML = g;
   applyOffset();
+  updateDelBtn();
 }
 
 function scheduleTimeline() {
@@ -1775,10 +2012,49 @@ function scheduleTimeline() {
 }
 function scheduleTimelineTime() { applyOffset(); }
 
+/* ---------- 레이어 추가(타임라인 + 버튼) ---------- */
+$('#btnAddLayer').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('#layerSheet').classList.toggle('hidden');
+});
+$('#layerSheet').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-layer-add]');
+  if (!b) return;
+  $('#layerSheet').classList.add('hidden');
+  addLayerFrom(kindOfAdd(b.dataset.layerAdd));
+});
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('#layerSheet') && !e.target.closest('#btnAddLayer')) $('#layerSheet').classList.add('hidden');
+}, true);
+function kindOfAdd(v) { return v === 'pip' ? 'pip' : v === 'audio' ? 'audio' : 'sub'; }
+function addLayerFrom(kind) {
+  const l = addLayer(kind);
+  if (kind === 'sub') {
+    const c = subClip(l.id, S.t);
+    c.y = defaultSubY(l.id);
+    S.project.subClips[l.id].push(c);
+    S.sel = { kind: 'sub', id: c.id, layer: l.id };
+    afterEdit({ kind: 'sub', id: c.id, layer: l.id });
+    openPanel('text', true);
+    setTimeout(() => document.getElementById('subText')?.focus(), 120);
+  } else if (kind === 'pip') {
+    S.layerSel.pip = l.id;
+    afterEdit();
+    openPanel('pip', true);
+    toast(esc(l.name) + '을 만들었어요 · 사진·영상을 넣어보세요'.replace('&amp;', '&'));
+  } else {
+    S.layerSel.audio = l.id;
+    afterEdit();
+    openPanel('sound', true);
+    toast(l.name + '을 만들었어요 · 음성·효과음을 넣어보세요');
+  }
+}
+
 /* ---------- 줌 ---------- */
 function setZoom(v) {
   S.pps = clamp(v, 14, 340);
   renderTimeline();
+  renderRuler();
 }
 $('#zoomIn').addEventListener('click', () => setZoom(S.pps * 1.45));
 $('#zoomOut').addEventListener('click', () => setZoom(S.pps / 1.45));
@@ -1812,12 +2088,20 @@ function snapTo(v, cands, px = SNAP_PX) {
 tlBody.addEventListener('pointerdown', (e) => {
   if (!S.project) return;
   if (e.target.closest('#btnAddMedia') || e.target.closest('#zoomCtl')) return;
+  const delBtn = e.target.closest('[data-dellayer]');
+  if (delBtn) {
+    const kind = delBtn.dataset.dellayer, id = delBtn.dataset.layer;
+    const name = layersOf(kind).find(l => l.id === id)?.name || '레이어';
+    if (removeLayer(kind, id)) { afterEdit(); toast(name + '을 삭제했어요'); }
+    return;
+  }
   const muteBtn = e.target.closest('[data-mute]');
   if (muteBtn) {
     const k = muteBtn.dataset.mute;
-    if (k === 'sub') {
-      const l = S.project.subs.find(x => x.id === muteBtn.dataset.layer);
-      if (l) { l.hidden = !l.hidden; afterEdit(); }
+    const layerId = muteBtn.dataset.layer;
+    if (layerId) {
+      const l = layersOf(k).find(x => x.id === layerId);
+      if (l) { l.hidden = !l.hidden; if (S.playing) scheduleAudioPreview(S.t); afterEdit(); }
     } else {
       S.project.mute[k] = !S.project.mute[k];
       if (S.playing) { scheduleAudioPreview(S.t); }
@@ -1834,6 +2118,7 @@ tlBody.addEventListener('pointerdown', (e) => {
     const f = findClip(sel);
     if (!f) return;
     select(sel);
+    TDRAG.el = clipEl;
     TDRAG.c = f.c; TDRAG.kind = f.kind; TDRAG.layer = f.layer;
     TDRAG.sx = e.clientX; TDRAG.ostart = f.c.start; TDRAG.odur = f.c.dur;
     TDRAG.oin = f.c.inPoint || 0; TDRAG.osrc = f.c.srcDur || f.c.dur;
@@ -1841,17 +2126,32 @@ tlBody.addEventListener('pointerdown', (e) => {
     else { TDRAG.mode = 'move'; }
     return;
   }
-  // 빈 곳: 플레이헤드 스크럽 + 좌우 팬
+  // 빈 곳: 플레이헤드 스크럽 — 왼쪽으로 끌면 시간 +, 오른쪽으로 끌면 시간 −
   TDRAG.mode = 'scrub';
   TDRAG.sx = e.clientX;
-  seekTo(clamp(timeAtX(e.clientX), 0, totalDuration()));
+  const r = tlBody.getBoundingClientRect();
+  TDRAG.t0 = clamp(S.t + (e.clientX - (r.left + r.width / 2)) / S.pps, 0, totalDuration());
+  seekTo(TDRAG.t0);
   scheduleTimeline();
 });
 
-tlBody.addEventListener('pointermove', (e) => {
+/* pointermove는 rAF로 묶어(coalescing) 한 프레임에 한 번만 처리 */
+let TLPM = null, tlPmRaf = 0;
+function onTimelineMove(e) {
+  TLPM = e;
+  if (tlPmRaf) return;
+  tlPmRaf = requestAnimationFrame(() => {
+    tlPmRaf = 0;
+    const ev = TLPM; TLPM = null;
+    if (ev) handleTimelineMove(ev);
+  });
+}
+tlBody.addEventListener('pointermove', onTimelineMove);
+
+function handleTimelineMove(e) {
   if (!TDRAG.mode) return;
   if (TDRAG.mode === 'scrub') {
-    seekTo(clamp(timeAtX(e.clientX), 0, totalDuration()));
+    seekTo(clamp(TDRAG.t0 - (e.clientX - TDRAG.sx) / S.pps, 0, totalDuration()));
     scheduleTimelineTime();
     return;
   }
@@ -1862,7 +2162,8 @@ tlBody.addEventListener('pointermove', (e) => {
     let ns = Math.max(0, TDRAG.ostart + dt);
     const snapped = snapTo(ns, cands);
     c.start = round(snapped, 3);
-    if (c.kind !== 'sub') { /* 영상/오디오는 그대로 */ }
+    // 드래프트 중에는 드래그 중인 클립만 가볍게 이동(전체 DOM 재생성 없음)
+    if (TDRAG.el) TDRAG.el.style.left = xOfTime(c.start) + 'px';
   } else if (TDRAG.mode === 'trim') {
     if (TDRAG.edge === 'l') {
       let ns = TDRAG.ostart + dt;
@@ -1893,15 +2194,20 @@ tlBody.addEventListener('pointermove', (e) => {
       }
     }
   }
-  renderNow(); scheduleTimeline();
-});
+  if (TDRAG.el) {
+    TDRAG.el.style.left = xOfTime(c.start) + 'px';
+    TDRAG.el.style.width = Math.max(16, xOfTime(c.dur)) + 'px';
+  }
+}
 
 function endTimelineDrag() {
   if (!TDRAG.mode) return;
-  const kind = TDRAG.kind;
-  TDRAG.mode = null; TDRAG.c = null;
+  const kind = TDRAG.kind, wasScrub = TDRAG.mode === 'scrub';
+  TDRAG.mode = null; TDRAG.c = null; TDRAG.el = null;
   if (kind === 'video') layoutVideo();
-  commit(); renderNow(); scheduleTimeline();
+  if (wasScrub) seekTo(S.t, { force: true, silent: true });
+  else if (kind) commit();
+  renderNow(); renderTimeline();
   if (S.sheet === 'edit') openPanel('edit', true);
 }
 tlBody.addEventListener('pointerup', endTimelineDrag);
@@ -1922,6 +2228,28 @@ $('#btnFull').addEventListener('click', async () => {
     setTimeout(fitPreview, 120);
   } catch (e) { toast('전체화면을 지원하지 않는 환경이에요'); }
 });
+
+/* ---------- 선택 요소 삭제 · 분할 버튼(항상 같은 자리) ---------- */
+function updateActionBtns() {
+  const del = $('#btnDelSel'), spl = $('#btnSplitSel');
+  if (!del || !spl) return;
+  const f = S.sel ? findClip(S.sel) : null;
+  del.classList.toggle('vis-off', !f);
+  const canSplit = !!f && f.kind !== 'sub' && f.c.kind !== 'sticker';
+  spl.classList.toggle('vis-off', !canSplit);
+  if (canSplit) {
+    const inside = S.t > f.c.start + 0.06 && S.t < f.c.start + f.c.dur - 0.06;
+    spl.style.opacity = inside ? '1' : '.5';
+  }
+}
+function updateDelBtn() { updateActionBtns(); }
+$('#btnDelSel').addEventListener('click', () => { if (S.sel) deleteSelected(); });
+$('#btnSplitSel').addEventListener('click', () => {
+  if (!S.sel) return;
+  splitSelected();
+  updateActionBtns();
+});
+function deleteSelection() { if (S.sel) deleteSelected(); }
 
 /* ---------- 미디어 추가 버튼 ---------- */
 $('#btnAddMedia').addEventListener('click', (e) => {
@@ -1986,6 +2314,9 @@ function openPanel(id, soft = false) {
   $$('.tool').forEach(b => b.classList.toggle('on', b.dataset.tool === id));
   sheetBody.scrollTop = 0;
   sheetBody.innerHTML = renderPanel(id);
+  sheetBody.classList.remove('swap');
+  void sheetBody.offsetWidth;
+  sheetBody.classList.add('swap');
   sheet.classList.add('open');
   requestAnimationFrame(() => {
     document.documentElement.style.setProperty('--sheetH', (sheet.offsetHeight || 0) + 'px');
@@ -2099,13 +2430,22 @@ function soundPanel() {
       <button data-act="muteTrack" data-val="audio" class="${p.mute.audio ? 'on' : ''}">오디오</button>
     </div></div>
   <div class="rowline"></div>
-  <div class="small">오디오 트랙 (${p.audio.length})</div>
-  ${p.audio.map(c => `<div class="field-row" style="margin:4px 0">
+  <div class="chips" style="margin-bottom:6px;align-items:center">
+    ${p.audioLayers.map(l => `<button class="chip ${(S.layerSel.audio || (audioSel && audioSel.c.layer)) === l.id ? 'on' : ''}" data-act="audiochiplayer" data-val="${l.id}">${esc(l.name)} · ${layerClips('audio', l.id).length}</button>`).join('')}
+    <button class="btn sm ghost" data-act="addaudiolayer">＋ 사운드 트랙 추가</button>
+  </div>
+  <div class="small">사운드 트랙 (${p.audioLayers.length}) · 클립 ${p.audio.length}</div>
+  ${p.audioLayers.map(l => {
+    const arr = layerClips('audio', l.id);
+    if (!arr.length && !l.open) return '';
+    return `<div style="margin:6px 0 2px" class="small">${esc(l.name)}${l.hidden ? ' · 숨김' : ''}</div>`
+      + (arr.map(c => `<div class="field-row" style="margin:3px 0">
       <button class="btn sm ghost" data-act="selClip" data-val="${c.id}" style="flex:1;justify-content:flex-start;overflow:hidden">
         ${c.sfx ? '♪ ' : ''}${esc((c.name || '오디오').slice(0, 18))} <span style="color:#6d6d7c">${mmss(c.start)}</span>
       </button>
       <button class="btn sm danger" data-act="delAudio" data-val="${c.id}">✕</button>
-    </div>`).join('') || '<div class="small">아직 오디오가 없어요.</div>'}`;
+    </div>`).join('') || '<div class="small" style="padding:2px 0 0">비어 있는 트랙이에요</div>');
+  }).join('') || '<div class="small">아직 오디오가 없어요.</div>'}`;
 }
 
 /* ---------- 녹음 ---------- */
@@ -2193,6 +2533,8 @@ async function addRecordedFile(file, at) {
   const m = await loadMediaFromFile(file);
   const c = audioClipFromMedia(m, at || 0);
   c.name = '녹음 ' + file.name.replace(/^녹음_/, '').replace(/\.[a-z0-9]+$/i, '');
+  const lay = pickLayer('audio', c.start, c.dur, S.layerSel.audio);
+  c.layer = lay; S.layerSel.audio = lay;
   S.project.audio.push(c);
   if (!S.project.video.length) S.project.video.push(cardClip(Math.max(1, c.dur)));
   if (S.project.video.length) layoutVideo();
@@ -2212,13 +2554,19 @@ function textPanel() {
   const c = f ? f.c : null;
   const layerChips = p.subs.map(l =>
     `<button class="chip ${l.id === layerId ? 'on' : ''}" data-act="layer" data-val="${l.id}">${esc(l.name)} · ${(p.subClips[l.id] || []).length}</button>`
-  ).join('') + `<button class="chip" data-act="addlayer">＋ 레이어</button>`;
+  ).join('');
+  const li = layerPos('sub', layerId);
 
-  return `<div class="panel-title"><b>텍스트 · 멀티 자막</b><span>${p.subs.length}개 레이어</span></div>
-  <div class="chips" style="margin-bottom:8px">${layerChips}</div>
+  return `<div class="panel-title"><b>텍스트 · 멀티 자막</b><span>${p.subs.length}개 줄</span></div>
+  <div class="chips" style="margin-bottom:6px">${layerChips}</div>
+  <div class="chips" style="margin-bottom:8px;align-items:center">
+    <span class="small" style="margin-right:2px">겹칠 때 순서</span>
+    <button class="btn sm ghost" data-act="layback" data-val="sub" ${li <= 0 ? 'disabled' : ''}>⬇ 뒤로</button>
+    <button class="btn sm ghost" data-act="layfront" data-val="sub" ${li >= p.subs.length - 1 ? 'disabled' : ''}>⬆ 앞으로</button>
+  </div>
   <div class="btn-grid c2" style="margin-bottom:8px">
     <button class="btn pri" data-act="addsub">＋ 자막 추가 (${mmss(S.t)})</button>
-    <button class="btn ghost" data-act="addsub2">＋ 다른 레이어에 추가</button>
+    <button class="btn ghost" data-act="addsublayer">＋ 자막 줄 추가</button>
   </div>
   ${c ? `
     <textarea id="subText" rows="2" data-input="subtext">${esc(c.text)}</textarea>
@@ -2257,15 +2605,28 @@ function textPanel() {
       <button class="btn danger" data-act="delsub">이 자막 삭제</button>
     </div>
   ` : `<div class="small">레이어를 고르고 <b>＋ 자막 추가</b>를 누르면 ${mmss(S.t)} 위치에 자막이 생깁니다.<br>
-      자막1·자막2에 각각 넣으면 <b>같은 순간에 두 줄</b>이 동시에 보입니다.<br><br>
+      <b>＋ 자막 줄 추가</b>로 줄을 하나 더 만들고 같은 시간대에 넣으면 <b>두 줄이 동시에</b> 보입니다.<br><br>
       타임라인 블록을 드래그해 이동하고, 양끝을 끌어 길이를 조절하세요.</div>`}`;
 }
 
 /* ---------- PIP ---------- */
 function pipPanel() {
+  const p = S.project;
   const f = S.sel && S.sel.kind === 'pip' ? findClip(S.sel) : null;
   const c = f ? f.c : null;
-  return `<div class="panel-title"><b>PIP · 사진/영상 겹치기</b><span>${S.project.pip.length}개</span></div>
+  const cur = c ? c.layer : (S.layerSel.pip || p.pipLayers[0].id);
+  const layerChips = p.pipLayers.map(l =>
+    `<button class="chip ${l.id === cur ? 'on' : ''}" data-act="piplayer" data-val="${l.id}">${esc(l.name)} · ${layerClips('pip', l.id).length}</button>`
+  ).join('');
+  const li = layerPos('pip', cur);
+  return `<div class="panel-title"><b>PIP · 사진/영상 겹치기</b><span>${p.pipLayers.length}개 레이어</span></div>
+  <div class="chips" style="margin-bottom:6px">${layerChips}</div>
+  <div class="chips" style="margin-bottom:8px;align-items:center">
+    <span class="small" style="margin-right:2px">겹침 순서</span>
+    <button class="btn sm ghost" data-act="layback" data-val="pip" ${li <= 0 ? 'disabled' : ''}>⬇ 뒤로</button>
+    <button class="btn sm ghost" data-act="layfront" data-val="pip" ${li >= p.pipLayers.length - 1 ? 'disabled' : ''}>⬆ 앞으로</button>
+    <button class="btn sm ghost" data-act="addpiplayer">＋ PIP 레이어</button>
+  </div>
   <button class="btn pri" style="width:100%;margin-bottom:8px" data-act="pickPip">＋ PIP 사진·영상 추가</button>
   ${c ? `
     <div class="field-row"><label>모양</label>
@@ -2463,26 +2824,8 @@ sheetBody.addEventListener('click', (e) => {
     }
     case 'rec': startRecording(); break;
 
-    case 'addsub': addSubtitle(currentLayerId()); break;
-    case 'addsub2': {
-      const p = S.project;
-      if (p.subs.length < 2) { addSubtitle(currentLayerId()); break; }
-      const cur = currentLayerId();
-      const other = p.subs.find(l => l.id !== cur) || p.subs[0];
-      addSubtitle(other.id);
-      break;
-    }
-    case 'addlayer': {
-      const p = S.project;
-      const id = 'L' + (p.subs.length + 1) + '_' + uid();
-      p.subs.push({ id, name: '자막' + (p.subs.length + 1) });
-      p.subClips[id] = [];
-      const c2 = subClip(id, S.t); c2.y = defaultSubY(id); p.subClips[id].push(c2);
-      select({ kind: 'sub', id: c2.id, layer: id });
-      afterEdit({ kind: 'sub', id: c2.id, layer: id });
-      openPanel('text', true);
-      break;
-    }
+    case 'addsub': addSubtitle(pickLayer('sub', S.t, 2.5, currentLayerId())); break;
+    case 'addsublayer': { const l = addLayer('sub'); addSubtitle(l.id); toast(l.name + '을 추가했어요'); break; }
     case 'layer': {
       // 레이어 선택 → 그 레이어에 자막 추가
       const id = val;
@@ -2490,11 +2833,44 @@ sheetBody.addEventListener('click', (e) => {
       if (arr.length) {
         const near = arr.find(x => activeAt(x, S.t)) || arr[0];
         select({ kind: 'sub', id: near.id, layer: id });
+        openPanel('text', true);
       } else {
         const c2 = subClip(id, S.t); c2.y = defaultSubY(id); S.project.subClips[id].push(c2);
         afterEdit({ kind: 'sub', id: c2.id, layer: id });
+        openPanel('text', true);
       }
-      openPanel('text', true);
+      break;
+    }
+    case 'addlayer': { addLayerFrom('sub'); break; }
+    case 'piplayer': {
+      S.layerSel.pip = val;
+      const arr = layerClips('pip', val);
+      if (arr.length) select({ kind: 'pip', id: (arr.find(x => activeAt(x, S.t)) || arr[0]).id });
+      else afterEdit();
+      openPanel('pip', true);
+      break;
+    }
+    case 'addpiplayer': {
+      const l = addLayer('pip'); S.layerSel.pip = l.id;
+      afterEdit(); openPanel('pip', true);
+      toast(l.name + '을 추가했어요 · 사진·영상을 넣어보세요');
+      break;
+    }
+    case 'audiochiplayer': { S.layerSel.audio = val; afterEdit(); openPanel('sound', true); break; }
+    case 'addaudiolayer': {
+      const l = addLayer('audio'); S.layerSel.audio = l.id;
+      afterEdit(); openPanel('sound', true);
+      toast(l.name + '을 추가했어요 · 음성·효과음을 넣어보세요');
+      break;
+    }
+    case 'layfront': case 'layback': {
+      const kind = val;
+      const id = kind === 'sub' ? currentLayerId()
+        : kind === 'pip' ? (S.layerSel.pip || S.project.pipLayers[0].id)
+          : (S.layerSel.audio || S.project.audioLayers[0].id);
+      if (moveLayer(kind, id, act === 'layfront' ? 1 : -1)) {
+        afterEdit(); openPanel(S.sheet || 'edit', true); toast(act === 'layfront' ? '레이어를 앞으로(위로) 옮겼어요' : '레이어를 뒤로(아래로) 옮겼어요');
+      } else toast('더 움직일 수 없어요');
       break;
     }
     case 'speaker': {
@@ -2599,13 +2975,13 @@ function setSpeed(c, sp) {
   afterEdit(S.sel);
   openPanel('edit', true);
 }
-function layerIndex(layerId) { return Math.max(0, S.project.subs.findIndex(l => l.id === layerId)); }
-function defaultSubY(layerId) { return 1040 - layerIndex(layerId) * 96; }
+function defaultSubY(layerId) { return 1040 - layerPos('sub', layerId) * 96; }
 function addSubtitle(layerId) {
   const c = subClip(layerId, S.t);
   c.y = defaultSubY(layerId);
-  c.text = S.project.subs.find(l => l.id === layerId)?.name === '자막1' ? '첫 번째 자막' : '두 번째 자막';
-  S.project.subClips[layerId].push(c);
+  const idx = layerPos('sub', layerId);
+  c.text = ['첫 번째 자막', '두 번째 자막', '세 번째 자막'][idx] || `${idx + 1}번째 자막`;
+  (S.project.subClips[layerId] = S.project.subClips[layerId] || []).push(c);
   select({ kind: 'sub', id: c.id, layer: layerId });
   afterEdit({ kind: 'sub', id: c.id, layer: layerId });
   openPanel('text', true);
@@ -2618,6 +2994,8 @@ function addSfx(id) {
     start: round(S.t, 3), inPoint: 0, srcDur: dur, speed: 1, dur: round(dur, 3),
     volume: 1, fadeIn: 0, fadeOut: 0,
   };
+  const lay = pickLayer('audio', c.start, c.dur, S.layerSel.audio);
+  c.layer = lay; S.layerSel.audio = lay;
   S.project.audio.push(c);
   previewSfx(id);
   afterEdit({ kind: 'audio', id: c.id });
@@ -2625,6 +3003,8 @@ function addSfx(id) {
 }
 function addSticker(name) {
   const c = stickerClip(name, S.t);
+  const lay = pickLayer('pip', c.start, c.dur, S.layerSel.pip);
+  c.layer = lay; S.layerSel.pip = lay;
   S.project.pip.push(c);
   select({ kind: 'pip', id: c.id });
   afterEdit({ kind: 'pip', id: c.id });
@@ -2796,10 +3176,13 @@ async function loadMuxer() {
 function audioSources() {
   const p = S.project;
   const out = [];
-  for (const c of p.audio) {
-    if (p.mute.audio) break;
-    const buf = c.sfx ? SFX[c.sfx] : mediaOf(c)?.audio;
-    if (buf) out.push({ c, buf, volume: c.volume ?? 1 });
+  if (!p.mute.audio) {
+    const hidden = new Set(layersOf('audio').filter(l => l.hidden).map(l => l.id));
+    for (const c of p.audio) {
+      if (hidden.has(c.layer)) continue;
+      const buf = c.sfx ? SFX[c.sfx] : mediaOf(c)?.audio;
+      if (buf) out.push({ c, buf, volume: c.volume ?? 1 });
+    }
   }
   if (!p.mute.video) {
     for (const c of p.video) {
@@ -2864,15 +3247,17 @@ function seekEl(el, t) {
 }
 async function prepareFrame(t) {
   const wants = new Map();
-  const collect = (arr) => {
+  const hiddenPip = new Set(layersOf('pip').filter(l => l.hidden).map(l => l.id));
+  const collect = (arr, checkLayer) => {
     for (const c of arr) {
+      if (checkLayer && hiddenPip.has(c.layer)) continue;
       if (!activeAt(c, t)) continue;
       const m = mediaOf(c);
       if (!m || m.kind !== 'video' || !m.el) continue;
       wants.set(m.id, clamp((c.inPoint || 0) + (t - c.start) * (c.speed || 1), 0, Math.max(0, (m.dur || 1) - 0.02)));
     }
   };
-  collect(S.project.video); collect(S.project.pip);
+  collect(S.project.video, false); collect(S.project.pip, true);
   await Promise.all(Array.from(wants.entries()).map(async ([id, st]) => {
     const m = S.media.get(id);
     if (!m || !m.el) return;
@@ -3050,8 +3435,10 @@ async function encodeWithRecorder(W, H, dur, onProgress) {
 const RT_PLAYING = new Set();
 function renderRealtimeFrame(ctx, t, scale) {
   const want = new Map();
+  const hiddenPip = new Set(layersOf('pip').filter(l => l.hidden).map(l => l.id));
   for (const arr of [S.project.video, S.project.pip]) {
     for (const c of arr) {
+      if (arr === S.project.pip && hiddenPip.has(c.layer)) continue;
       if (!activeAt(c, t)) continue;
       const m = mediaOf(c);
       if (!m || m.kind !== 'video') continue;
@@ -3312,9 +3699,13 @@ window.__editor = {
   totalDuration,
   seekTo,
   renderNow,
+  renderTimeline,
   addFiles,
   exportProject,
   sfx: SFX,
+  layers: () => ({ pip: layersOf('pip').map(l => ({ ...l })), sub: layersOf('sub').map(l => ({ ...l })), audio: layersOf('audio').map(l => ({ ...l })) }),
+  rows: () => rowsLayout().map(r => ({ kind: r.kind, layer: r.layer, label: r.label })),
+  shrink: () => ({ pip: layerClips('pip', S.project.pipLayers[0]?.id).length, sub: layerClips('sub', S.project.subs[0]?.id).length }),
   lastExport: () => window.__lastExport || null,
   selBox: () => (typeof selBox === 'function' ? selBox() : null),
   handles: () => (typeof handlePositions === 'function' && selBox() ? handlePositions(selBox()) : null),
