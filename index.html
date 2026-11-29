@@ -344,6 +344,42 @@ textarea{resize:none;line-height:1.35}
 #ruler{touch-action:none}
 #tlContent{will-change:transform}
 
+/* ---------- 패널 상단 오디오 작업 버튼 (편집·사운드) ---------- */
+.panel-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 6px}
+.panel-actions .btn{height:34px;font-size:11.5px;padding:0 8px}
+.panel-actions .btn[disabled]{opacity:.38}
+.panel-note{font-size:10px;line-height:1.4;color:#8b8b9a;margin:0 0 8px}
+.panel-note b{color:#b6b6c6;font-weight:700}
+.sound-tabs{margin:0 0 8px}
+
+/* ---------- 비디오 순서 바꾸기: 컴팩트 카드 모드 ---------- */
+#timeline.compact-mode{height:118px !important;transition:height .18s cubic-bezier(.22,1,.36,1)}
+#timeline.compact-mode #tlContent .clip.video{opacity:0;transform:scale(.94);pointer-events:none}
+#timeline.compact-mode #ruler{opacity:.32}
+#timeline.compact-mode #playhead{opacity:.22}
+#timeline.compact-mode #btnAddMedia,#timeline.compact-mode #zoomCtl,#timeline.compact-mode #btnAddLayer{opacity:0;pointer-events:none}
+#compactTray{position:absolute;inset:0;z-index:26;background:rgba(9,9,14,.96);opacity:0;
+  transition:opacity .16s ease;pointer-events:none;border-radius:10px}
+#compactTray.show{opacity:1}
+.ct-head{position:absolute;left:12px;right:12px;top:5px;display:flex;align-items:baseline;gap:6px;
+  font-size:10px;color:#8a8a99;z-index:6}
+.ct-head b{font-size:11px;color:#fff;letter-spacing:.2px}
+.ct-row{position:absolute;left:0;right:0}
+.compact-card{position:absolute;left:0;top:0;border-radius:9px;overflow:hidden;background:#20202a;
+  box-shadow:0 0 0 1px rgba(255,255,255,.1) inset;
+  transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s ease,opacity .16s ease}
+.compact-card .ct-thumb{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.88}
+.compact-card.picked{box-shadow:0 0 0 2px #fff inset,0 8px 20px rgba(0,0,0,.62);z-index:4}
+.compact-card.picked .ct-thumb{opacity:1}
+.compact-card .ct-idx{position:absolute;left:4px;top:3px;z-index:2;font-size:9px;color:#fff;
+  background:rgba(0,0,0,.55);border-radius:5px;padding:0 4px;line-height:14px;font-weight:700}
+.compact-card .ct-dur{position:absolute;right:4px;top:3px;z-index:2;font-size:9px;color:#fff;
+  background:rgba(0,0,0,.55);border-radius:5px;padding:0 3px;line-height:14px;font-variant-numeric:tabular-nums}
+.compact-card .ct-name{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:10px 4px 3px;font-size:8px;
+  color:#e8e8f0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.82));white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+body.compact-drag{cursor:grabbing}
+
 </style>
 </head>
 <body>
@@ -523,6 +559,18 @@ const TRANSITIONS = [
   { id: 'zoom', label: '줌' },
 ];
 const TRANS_DEF = 0.5;          // 기본 전환 시간(초)
+/* 자막 애니메이션 8종 (미리보기·내보내기 공통 drawSub에서 적용) */
+const SUB_ANIMS = [
+  { id: 'none', label: '없음' },
+  { id: 'pop', label: '뾰롱' },
+  { id: 'typewriter', label: '타자기' },
+  { id: 'slideUp', label: '아래서 쓱' },
+  { id: 'slideDown', label: '위에서 톡' },
+  { id: 'fade', label: '페이드' },
+  { id: 'float', label: '둥실둥실' },
+  { id: 'bounce', label: '콩콩' },
+];
+const SUB_ANIM_IDS = SUB_ANIMS.map(a => a.id);
 const SPEED_MIN = 0.1, SPEED_MAX = 10;
 const SPEED_TICKS = [0.1, 0.5, 1, 2, 6, 10];
 const clampRate = v => clamp(Number(v) || 1, 0.0625, 16);   // HTMLMediaElement/AudioParam 안전 범위
@@ -671,6 +719,9 @@ function normalizeProject(p) {
   if (!p.subs.length) p.subs = [{ id: 'L1', name: '자막 1', hidden: false, open: false }];
   for (const l of p.subs) if (!Array.isArray(p.subClips[l.id])) p.subClips[l.id] = [];
   for (const k of Object.keys(p.subClips)) if (!p.subs.some(l => l.id === k)) delete p.subClips[k];
+  for (const l of p.subs) for (const c of p.subClips[l.id]) {
+    if (c && c.anim && !SUB_ANIM_IDS.includes(c.anim)) delete c.anim;
+  }
 
   if (!Array.isArray(p.pipLayers) || !p.pipLayers.length) p.pipLayers = [{ id: 'P1', name: 'PIP 1' }];
   p.pipLayers = p.pipLayers.filter(l => l && l.id)
@@ -730,6 +781,7 @@ const S = {
   trackTask: null,         // 진행 중인 트래킹 작업
   tlExpand: false,         // 타임라인 펼치기 상태
   sfxSel: null,            // 사운드 패널에서 고른 효과음 id
+  soundTab: 'audio',       // 사운드 패널 하위 탭: 'audio' | 'rec'(녹음)
 };
 
 const HIST = { stack: [], idx: -1, limit: 80 };
@@ -811,7 +863,7 @@ function select(sel) {
     if (c && c.layer) S.layerSel[sel.kind] = c.layer;
   }
   scheduleTimeline(); renderNow();
-  if (S.sheet === 'edit' || S.sheet === 'text' || S.sheet === 'sound' || S.sheet === 'pip') openPanel(S.sheet, true);
+  if (S.sheet === 'edit' || S.sheet === 'text' || S.sheet === 'sound' || S.sheet === 'pip' || S.sheet === 'transition') openPanel(S.sheet, true);
 }
 
 function layoutVideo() {
@@ -977,7 +1029,7 @@ function subClip(layer, t) {
   return {
     id: uid('t_'), start: round(Math.max(0, t), 3), dur: 2.5, text: '자막을 입력하세요',
     font: 'Noto Sans KR', size: 58, color: '#ffffff', style: 'outline2', speaker: 'N',
-    x: 360, y: 1040, rot: 0, align: 'center', box: false, bgA: 0.55, outline: 5,
+    x: 360, y: 1040, rot: 0, align: 'center', box: false, bgA: 0.55, outline: 5, anim: 'none',
   };
 }
 
@@ -1333,7 +1385,7 @@ function renderFrame(ctx, t, scale, withSelection = false) {
     const arr = p.subClips[layer.id] || [];
     for (const c of arr) {
       if (!activeAt(c, t)) continue;
-      const box = drawSub(ctx, c);
+      const box = drawSub(ctx, c, t);
       if (box) hb.push({ kind: 'sub', id: c.id, layer: layer.id, cx: c.x, cy: c.y, w: box.w, h: box.h, rot: (c.rot || 0) * Math.PI / 180 });
     }
   }
@@ -1465,9 +1517,69 @@ function fontStr(c) {
 }
 function subLines(c) { return String(c.text ?? '').split('\n').slice(0, 4); }
 
-function drawSub(ctx, c) {
-  const lines = subLines(c);
-  if (!lines.join('').trim()) return null;
+/* ---------- 자막 애니메이션 ----------
+   없음 / 뾰롱 / 타자기 / 아래서 쓱 / 위에서 톡 / 페이드 / 둥실둥실 / 콩콩
+   미리보기(renderFrame)와 MP4 내보내기가 같은 drawSub를 쓰므로 결과가 같다. */
+function subAnimState(c, t) {
+  const a = c.anim || 'none';
+  const st = { scale: 1, dy: 0, alpha: 1, maxChars: null };
+  if (a === 'none') return st;
+  const lt = Math.max(0, t - (c.start || 0));
+  const dur = Math.max(0.1, c.dur || 0);
+  const left = Math.max(0, dur - lt);
+  const size = c.size || 46;
+  const fadeIn = 0.26, fadeOut = 0.22;
+  if (a === 'pop') {
+    const IN = 0.28, OUT = 0.2;
+    if (lt < IN) {
+      const p = lt / IN;
+      let s;
+      if (p < 0.34) s = (p / 0.34) * 1.15;                 // 0 → 1.15
+      else if (p < 0.62) s = 1.15 - ((p - 0.34) / 0.28) * 0.2;  // 1.15 → 0.95
+      else s = 0.95 + ((p - 0.62) / 0.38) * 0.05;            // 0.95 → 1.0
+      st.scale = Math.max(0, s);
+      st.alpha = clamp(p * 3.2, 0, 1);
+    } else if (left < OUT) {
+      const p = clamp(left / OUT, 0, 1);
+      st.scale = 0.55 + 0.45 * p;                            // 쏙 작아지기
+      st.alpha = p;
+    }
+  } else if (a === 'typewriter') {
+    st.maxChars = Math.max(0, Math.ceil(lt * 18));            // 초당 18자
+  } else if (a === 'slideUp' || a === 'slideDown') {
+    const p = clamp(lt / 0.3, 0, 1);
+    const off = (1 - p) * size * 1.15;
+    st.dy = a === 'slideUp' ? off : -off;
+    st.alpha = clamp(p * 1.1, 0, 1);
+    if (left < fadeOut) st.alpha = Math.min(st.alpha, clamp(left / fadeOut, 0, 1));
+  } else if (a === 'fade') {
+    st.alpha = Math.min(clamp(lt / 0.35, 0, 1), clamp(left / 0.35, 0, 1));
+  } else if (a === 'float') {
+    st.dy = Math.sin((lt / 1.9) * Math.PI * 2) * size * 0.09;
+    st.alpha = Math.min(clamp(lt / fadeIn, 0, 1), clamp(left / fadeOut, 0, 1));
+  } else if (a === 'bounce') {
+    st.dy = -Math.abs(Math.sin((lt / 0.72) * Math.PI)) * size * 0.17;
+    st.alpha = Math.min(clamp(lt / fadeIn, 0, 1), clamp(left / fadeOut, 0, 1));
+  }
+  return st;
+}
+
+function drawSub(ctx, c, t) {
+  const full = subLines(c);
+  if (!full.join('').trim()) return null;
+  const st = subAnimState(c, t == null ? S.t : t);
+  let lines = full;
+  if (st.maxChars != null) {
+    // 한국어 음절도 안전하게 [...글자] 단위로 한 자씩 노출
+    let remain = st.maxChars;
+    lines = full.map(l => {
+      const chars = [...l];
+      const take = clamp(remain, 0, chars.length);
+      remain -= chars.length;
+      return chars.slice(0, take).join('');
+    });
+    if (!lines.join('').trim()) return null;
+  }
   const size = c.size || 46;
   const lh = size * 1.18;
   const rot = (c.rot || 0) * Math.PI / 180;
@@ -1475,10 +1587,13 @@ function drawSub(ctx, c) {
   ctx.font = fontStr(c);
   ctx.textAlign = c.align || 'center';
   ctx.textBaseline = 'middle';
-  const widths = lines.map(l => ctx.measureText(l).width);
+  // 타자기처럼 일부만 보일 때도 가운데 정렬이 흔들리지 않도록 전체 글자 폭으로 박스 산정
+  const widths = full.map(l => ctx.measureText(l).width);
   const maxW = Math.max(...widths, 10);
-  const bw = maxW + size * 0.5, bh = lh * lines.length + size * 0.34;
-  ctx.translate(c.x, c.y); ctx.rotate(rot);
+  const bw = maxW + size * 0.5, bh = lh * full.length + size * 0.34;
+  ctx.globalAlpha = st.alpha;
+  ctx.translate(c.x, c.y + st.dy); ctx.rotate(rot);
+  if (st.scale !== 1) ctx.scale(st.scale, st.scale);
 
   if (c.style === 'box') {
     ctx.save();
@@ -3971,9 +4086,19 @@ tlBody.addEventListener('wheel', (e) => {
 /* ---------- 포인터 제스처 ---------- */
 const TDRAG = {
   mode: null, c: null, kind: null, layer: null, edge: null, el: null,
-  sx: 0, ox: 0, ostart: 0, odur: 0, oin: 0, osrc: 0, snap: null, moved: false, wasSel: false,
-  insertIdx: null,
+  sx: 0, sy: 0, ox: 0, ostart: 0, odur: 0, oin: 0, osrc: 0, snap: null, moved: false, wasSel: false,
+  insertIdx: null, lpTimer: null,
 };
+/* 비디오 클립을 길게 누르면 컴팩트 카드 줄로 바뀌어 순서를 바꾼다 (CapCut/VITA 스타일) */
+const LP_MS = 180;
+const COMPACT = {
+  active: false, cid: null, from: 0, idx: 0, order: [], tray: null,
+  cardW: 72, gap: 8, rowH: 74, x0: 0, top: 0, pointerX: 0, enteredAt: 0,
+};
+
+function cancelLongPress() {
+  if (TDRAG.lpTimer) { clearTimeout(TDRAG.lpTimer); TDRAG.lpTimer = null; }
+}
 
 /* ---------- 비디오 클립 순서 재정렬 (드래그) ---------- */
 // 드래그 중인 클립을 뺀 나머지를 순서대로 훑어, 클립 중심(centerT)이 들어갈 삽입 인덱스를 구한다.
@@ -4030,6 +4155,125 @@ function reorderVideoClip(cid, idx) {
   for (const c of v) { c.start = round(t, 3); t += c.dur || 0; }
   return true;
 }
+/* ---------- 컴팩트 카드 순서 바꾸기 (롱프레스) ---------- */
+function slotX(i) { return Math.round(COMPACT.x0 + i * (COMPACT.cardW + COMPACT.gap)); }
+
+function buildCompactTray() {
+  const tl = $('#timeline');
+  let tray = tl.querySelector('#compactTray');
+  if (!tray) { tray = document.createElement('div'); tray.id = 'compactTray'; tl.appendChild(tray); }
+  const n = COMPACT.order.length;
+  const W = tl.clientWidth || 390;
+  const H = tl.clientHeight || 150;
+  const pad = 16, gap = 8;
+  COMPACT.cardW = Math.round(clamp((W - pad * 2 - gap * (n - 1)) / n, 40, 86));
+  COMPACT.gap = gap;
+  COMPACT.rowH = 74;
+  COMPACT.x0 = Math.round((W - (n * COMPACT.cardW + (n - 1) * gap)) / 2);
+  COMPACT.top = Math.max(28, Math.round((H - COMPACT.rowH) / 2) + 4);
+
+  let cards = '';
+  COMPACT.order.forEach((id, i) => {
+    const c = S.project.video.find(x => x.id === id);
+    if (!c) return;
+    const m = mediaOf(c);
+    const thumb = m && m.thumb ? ` style="background-image:url(${m.thumb})"` : '';
+    cards += `<div class="compact-card ${id === COMPACT.cid ? 'picked' : ''}" data-id="${id}" data-slot="${i}"
+      style="width:${COMPACT.cardW}px;height:${COMPACT.rowH}px;transform:translate3d(${slotX(i)}px,0,0)">
+      <i class="ct-thumb"${thumb}></i>
+      <b class="ct-idx">${i + 1}</b>
+      <span class="ct-dur">${(c.dur || 0).toFixed(1)}s</span>
+      <span class="ct-name">${esc((c.name || '클립').replace(/\.[a-z0-9]+$/i, '').slice(0, 10))}</span>
+    </div>`;
+  });
+  tray.innerHTML = `<div class="ct-head"><b>순서 바꾸기</b><span>끌어서 놓으면 바로 적용</span></div>
+    <div class="ct-row" style="top:${COMPACT.top}px;height:${COMPACT.rowH}px">${cards}</div>`;
+  COMPACT.tray = tray;
+  return tray;
+}
+
+function applyCardSlots() {
+  if (!COMPACT.tray) return;
+  for (const el of COMPACT.tray.querySelectorAll('.compact-card')) {
+    const id = el.dataset.id;
+    const i = COMPACT.order.indexOf(id);
+    el.dataset.slot = String(i);
+    const num = el.querySelector('.ct-idx');
+    if (num) num.textContent = String(i + 1);
+    if (id === COMPACT.cid) continue;   // 집어든 카드는 포인터를 따라간다
+    el.style.transform = `translate3d(${slotX(i)}px,0,0)`;
+  }
+  COMPACT.tray.dataset.idx = String(COMPACT.idx);
+}
+
+function enterCompact(cid, px) {
+  const vids = S.project.video;
+  if (vids.length < 2) { TDRAG.mode = null; toast('클립이 2개 이상일 때 순서를 바꿀 수 있어요'); return; }
+  TDRAG.mode = null;
+  TDRAG.insertIdx = null;
+  COMPACT.active = true;
+  COMPACT.cid = cid;
+  COMPACT.order = vids.map(c => c.id);
+  COMPACT.from = Math.max(0, COMPACT.order.indexOf(cid));
+  COMPACT.idx = COMPACT.from;
+  COMPACT.enteredAt = performance.now();
+  const tlEl = $('#timeline');
+  tlEl.classList.add('compact-mode');
+  document.body.classList.add('compact-drag');
+  void tlEl.offsetHeight;   // 카드 줄이 넓어지는 높이를 먼저 반영한 뒤 배치
+  const tray = buildCompactTray();
+  applyCardSlots();
+  const picked = tray.querySelector('.compact-card.picked');
+  if (picked) { picked.classList.add('dragging'); picked.style.transform = `translate3d(${slotX(COMPACT.from)}px,0,0) scale(1.04)`; }
+  requestAnimationFrame(() => tray.classList.add('show'));
+  try { navigator.vibrate && navigator.vibrate(12); } catch (e) { }
+  COMPACT.pointerX = px;
+}
+
+function compactMove(e) {
+  const tray = COMPACT.tray;
+  if (!tray) return;
+  const row = tray.querySelector('.ct-row');
+  if (!row) return;
+  const r = row.getBoundingClientRect();
+  const n = COMPACT.order.length;
+  const px = clamp(e.clientX - r.left, 0, r.width);
+  COMPACT.pointerX = px;
+  const picked = tray.querySelector('.compact-card.picked');
+  if (picked) {
+    picked.style.transform = `translate3d(${Math.round(clamp(px - COMPACT.cardW / 2, 0, r.width - COMPACT.cardW))}px,0,0) scale(1.04)`;
+  }
+  const slot = Math.round((px - COMPACT.x0 - COMPACT.cardW / 2) / (COMPACT.cardW + COMPACT.gap));
+  const idx = clamp(slot, 0, n - 1);
+  if (idx !== COMPACT.idx) {
+    COMPACT.idx = idx;
+    const rest = COMPACT.order.filter(id => id !== COMPACT.cid);
+    rest.splice(idx, 0, COMPACT.cid);
+    COMPACT.order = rest;
+    applyCardSlots();
+  }
+}
+
+function endCompact(apply) {
+  if (!COMPACT.active) return;
+  const cid = COMPACT.cid, idx = COMPACT.idx, from = COMPACT.from;
+  COMPACT.active = false;
+  const tray = COMPACT.tray;
+  COMPACT.tray = null;
+  $('#timeline').classList.remove('compact-mode');
+  document.body.classList.remove('compact-drag');
+  if (tray) { tray.classList.remove('show'); setTimeout(() => tray.remove(), 220); }
+  if (apply && idx !== from && cid) {
+    if (reorderVideoClip(cid, idx)) {
+      layoutVideo(); commit(); renderNow(); renderTimeline();
+      toast('순서를 바꿨어요');
+      if (S.sheet === 'edit' || S.sheet === 'transition') openPanel(S.sheet, true);
+      return;
+    }
+  }
+  renderTimeline();
+}
+
 const SNAP_PX = 8;
 
 function snapTimes(excludeId) {
@@ -4081,10 +4325,19 @@ tlBody.addEventListener('pointerdown', (e) => {
     select(sel);
     TDRAG.el = clipEl;
     TDRAG.c = f.c; TDRAG.kind = f.kind; TDRAG.layer = f.layer;
-    TDRAG.sx = e.clientX; TDRAG.ostart = f.c.start; TDRAG.odur = f.c.dur;
+    TDRAG.sx = e.clientX; TDRAG.sy = e.clientY; TDRAG.ostart = f.c.start; TDRAG.odur = f.c.dur;
     TDRAG.oin = f.c.inPoint || 0; TDRAG.osrc = f.c.srcDur || f.c.dur;
     TDRAG.insertIdx = null;
+    cancelLongPress();
     if (trimEl) { TDRAG.mode = 'trim'; TDRAG.edge = trimEl.dataset.trim; }
+    else if (kind === 'video') {
+      // 0.18s 동안 가만히 누르고 있으면 컴팩트 카드 순서 바꾸기, 바로 끌면 기존 타임라인 이동
+      TDRAG.mode = 'press';
+      TDRAG.lpTimer = setTimeout(() => {
+        TDRAG.lpTimer = null;
+        if (TDRAG.mode === 'press' && TDRAG.c) enterCompact(TDRAG.c.id, TDRAG.sx);
+      }, LP_MS);
+    }
     else { TDRAG.mode = 'move'; }
     return;
   }
@@ -4111,7 +4364,15 @@ function onTimelineMove(e) {
 tlBody.addEventListener('pointermove', onTimelineMove);
 
 function handleTimelineMove(e) {
+  if (COMPACT.active) { compactMove(e); return; }
   if (!TDRAG.mode) return;
+  if (TDRAG.mode === 'press') {
+    const dx = Math.abs(e.clientX - TDRAG.sx), dy = Math.abs(e.clientY - TDRAG.sy);
+    // 세로로 끌면 타임라인 스크롤 의도 → 롱프레스 취소
+    if (dy > 8 && dy > dx) { cancelLongPress(); TDRAG.mode = null; return; }
+    if (dx > 6 || dy > 6) { cancelLongPress(); TDRAG.mode = 'move'; }
+    else return;
+  }
   if (TDRAG.mode === 'scrub') {
     seekTo(clamp(TDRAG.t0 - (e.clientX - TDRAG.sx) / S.pps, 0, totalDuration()));
     scheduleTimelineTime();
@@ -4174,6 +4435,8 @@ function handleTimelineMove(e) {
 }
 
 function endTimelineDrag() {
+  if (COMPACT.active) { endCompact(true); return; }
+  cancelLongPress();
   if (!TDRAG.mode) return;
   const kind = TDRAG.kind, wasScrub = TDRAG.mode === 'scrub';
   const wasMove = TDRAG.mode === 'move', moved = !!TDRAG.moved, wasSel = !!TDRAG.wasSel;
@@ -4196,6 +4459,7 @@ function endTimelineDrag() {
     return;
   }
   if (S.sheet === 'edit') openPanel('edit', true);
+  if (S.sheet === 'transition') openPanel('transition', true);
 }
 tlBody.addEventListener('pointerup', endTimelineDrag);
 tlBody.addEventListener('pointercancel', endTimelineDrag);
@@ -4264,7 +4528,7 @@ document.addEventListener('pointerdown', (e) => {
 const TOOLS = [
   { id: 'edit', label: '편집', icon: '<path d="M6 4v16M18 4v16"/><circle cx="6" cy="9" r="2.4"/><circle cx="18" cy="15" r="2.4"/>' },
   { id: 'sound', label: '사운드', icon: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>' },
-  { id: 'record', label: '녹음', icon: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>' },
+  { id: 'transition', label: '전환', icon: '<rect x="2.5" y="5" width="8.5" height="14" rx="2"/><rect x="13" y="5" width="8.5" height="14" rx="2"/><path d="M5 12h14"/>' },
   { id: 'text', label: '텍스트', icon: '<path d="M5 5h14M12 5v15M8 20h8"/>' },
   { id: 'pip', label: 'PIP', icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="12" width="7" height="6" rx="1"/>' },
   { id: 'sticker', label: '스티커', icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0"/><circle cx="9" cy="9.5" r="1"/><circle cx="15" cy="9.5" r="1"/>' },
@@ -4278,6 +4542,8 @@ function buildToolbar() {
   $('#toolbar').addEventListener('click', e => {
     const b = e.target.closest('[data-tool]');
     if (!b) return;
+    // 사운드 탭을 새로 열 때는 오디오 탭부터 (녹음은 패널 안에서 고름)
+    if (b.dataset.tool === 'sound' && S.sheet !== 'sound' && !S.rec.active) S.soundTab = 'audio';
     openPanel(b.dataset.tool);
   });
 }
@@ -4342,7 +4608,7 @@ function openPanel(id, soft = false) {
   sheetBody.classList.add('swap');
   sheet.classList.add('open');
   layoutSheet();
-  if (id === 'record') updateRecUI();
+  if (id === 'sound' && S.soundTab === 'rec') updateRecUI();
 }
 
 function renderPanel(id) {
@@ -4350,7 +4616,7 @@ function renderPanel(id) {
   switch (id) {
     case 'edit': return editPanel();
     case 'sound': return soundPanel();
-    case 'record': return `<div class="panel-title"><b>녹음</b><span>보이스오버를 바로 녹음해요</span></div>${recPanelHTML()}</div>`;
+    case 'transition': return transitionPanel();
     case 'text': return textPanel();
     case 'pip': return pipPanel();
     case 'sticker': return stickerPanel();
@@ -4433,6 +4699,27 @@ function selInfo() {
   if (!f) return null;
   return { ...f, m: mediaOf(f.c) };
 }
+/* ---------- 오디오 작업 버튼 (편집·사운드 패널 맨 위 · 스크롤 없이 보이게) ---------- */
+function hasAudioTrack(f) {
+  const m = f && f.m;
+  return !!(m && m.kind === 'video' && (m.audio || m.peaks));
+}
+function audioActionsHTML(f) {
+  if (!f) return '';
+  const k = f.kind;
+  if (k !== 'video' && k !== 'pip' && k !== 'audio') return '';
+  const m = f.m;
+  const canExtract = (k === 'video' || k === 'pip') && hasAudioTrack(f);
+  const canSilence = !!(m && m.peaks);
+  const notes = [];
+  if (!canExtract) notes.push('<b>🔊 오디오 분리</b> · 오디오 트랙이 있는 영상에서 쓸 수 있어요');
+  if (!canSilence) notes.push('<b>🔇 무음 자동 컷</b> · 오디오 파형이 있는 클립에서 쓸 수 있어요');
+  return `<div class="panel-actions">
+    <button class="btn pri" data-act="extractAudio" ${canExtract ? '' : 'disabled'}>🔊 오디오 분리</button>
+    <button class="btn" data-act="silenceCut" ${canSilence ? '' : 'disabled'}>🔇 무음 자동 컷</button>
+  </div>${notes.length ? `<div class="panel-note">${notes.join('<br>')}</div>` : ''}`;
+}
+
 function editPanel() {
   const f = selInfo();
   const head = `<div class="panel-title"><b>편집</b><span>${f ? esc(f.c.name || f.c.text || '선택됨') : '클립을 선택하세요'}</span></div>`;
@@ -4442,17 +4729,16 @@ function editPanel() {
         <button class="btn" data-act="pickGallery">＋ 사진·영상</button>
         <button class="btn" data-act="pickAudio">＋ 음성</button>
       </div>
-      <div class="small" style="margin-top:10px">타임라인의 클립을 누르면 자르기·속도·전환을 조절할 수 있어요.<br>
+      <div class="small" style="margin-top:10px">타임라인의 클립을 누르면 자르기·속도를 조절할 수 있어요. 전환은 하단 <b>전환</b> 탭에 있어요.<br>
       가운데 흰 선이 <b>재생 위치</b>이고, 영상은 이 위치에서 <b>분할</b>됩니다.</div>
       <div class="rowline"></div>
       <div class="field-row"><label>프로젝트</label><span class="val">${mmss(totalDuration())} · ${S.project.res}p</span></div>`;
   }
   const c = f.c, k = f.kind;
   const canSpeed = k !== 'sub' && c.kind !== 'image' && c.kind !== 'card' && c.kind !== 'sticker' && c.kind !== 'mosaic';
-  const isV = k === 'video' || k === 'pip';
-  const withAudio = isV && f.m && f.m.kind !== 'image';
   const atPlayhead = S.t > c.start + 0.05 && S.t < c.start + c.dur - 0.05;
   return head + `
+    ${audioActionsHTML(f)}
     <div class="chips" style="margin-bottom:8px">
       <button class="btn sm" data-act="split" ${atPlayhead ? '' : 'disabled'}>✂ 분할</button>
       <button class="btn sm" data-act="moveL" ${(k === 'video') ? '' : ''}>← 앞으로</button>
@@ -4462,32 +4748,29 @@ function editPanel() {
     </div>
     <div class="field-row"><label>구간</label>
       <span class="val">${mmssd(c.start)} ~ ${mmssd(c.start + c.dur)} · ${c.dur.toFixed(1)}초</span></div>
-    ${withAudio ? `<div class="btn-grid c2" style="margin:2px 0 6px">
-      <button class="btn pri" data-act="extractAudio">🔊 오디오 분리</button>
-      <button class="btn ghost" data-act="openSound">사운드 보기</button></div>` : ''}
-    ${k === 'video' && f.m && f.m.peaks ? `<button class="btn" style="width:100%;margin:0 0 8px" data-act="silenceCut">🔇 무음 자동 컷</button>` : ''}
     ${canSpeed ? speedBlock(c) : ''}
-    ${isV && k === 'video' ? transBlock(c) : ''}
-    ${k !== 'sub' && c.kind !== 'sticker' && c.kind !== 'mosaic' ? `
-    <div class="field-row"><label>볼륨</label>
-      <input type="range" min="0" max="150" value="${Math.round((c.volume ?? 1) * 100)}" data-input="vol">
-      <span class="val">${Math.round((c.volume ?? 1) * 100)}%</span></div>
-    <div class="field-row"><label>페이드인</label>
-      <input type="range" min="0" max="300" value="${Math.round((c.fadeIn || 0) * 100)}" data-input="fin">
-      <span class="val">${(c.fadeIn || 0).toFixed(1)}s</span></div>
-    <div class="field-row"><label>페이드아웃</label>
-      <input type="range" min="0" max="300" value="${Math.round((c.fadeOut || 0) * 100)}" data-input="fout">
-      <span class="val">${(c.fadeOut || 0).toFixed(1)}s</span></div>` : ''}
+    ${k === 'video' ? `<button class="btn ghost" style="width:100%;margin:2px 0 6px" data-act="openTransition">🎬 전환 · 화면 페이드 설정</button>` : ''}
     ${f.m && f.m.kind === 'image' ? `<div class="small">사진은 길이를 드래그로 늘릴 수 있어요.</div>` : ''}
   `;
 }
 
 /* ---------- 사운드 ---------- */
+function soundTabsHTML() {
+  const rec = S.soundTab === 'rec';
+  return `<div class="seg sound-tabs">
+    <button data-act="soundtab" data-val="audio" class="${rec ? '' : 'on'}">🔊 오디오</button>
+    <button data-act="soundtab" data-val="rec" class="${rec ? 'on' : ''}">🎙️ 녹음</button>
+  </div>`;
+}
 function soundPanel() {
   const p = S.project;
   const f = selInfo();
   const audioSel = f && (f.kind === 'audio' || f.kind === 'video' || f.kind === 'pip') ? f : null;
-  return `<div class="panel-title"><b>사운드</b><span>BGM · 효과음 · 볼륨</span></div>
+  const head = `<div class="panel-title"><b>사운드</b><span>${S.soundTab === 'rec' ? '보이스오버 녹음' : 'BGM · 효과음 · 볼륨'}</span></div>${soundTabsHTML()}`;
+  if (S.soundTab === 'rec') return head + recPanelHTML();
+  return head + `
+  ${audioSel ? `<div class="small" style="margin:0 0 4px">선택: <b>${esc(audioSel.c.name || '클립')}</b></div>` : ''}
+  ${audioActionsHTML(audioSel)}
   <div class="btn-grid c2" style="margin-bottom:8px">
     <button class="btn" data-act="pickBgm">＋ BGM 파일</button>
     <button class="btn" data-act="pickAudio">＋ 음성 파일</button>
@@ -4502,10 +4785,6 @@ function soundPanel() {
   </div>
   <div class="rowline"></div>
   ${audioSel ? `
-    <div class="small" style="margin-bottom:4px">선택: <b>${esc(audioSel.c.name || '클립')}</b></div>
-    ${(audioSel.kind === 'video' || audioSel.kind === 'pip') && audioSel.m && audioSel.m.kind !== 'image'
-      ? `<button class="btn pri" style="width:100%;margin-bottom:6px" data-act="extractAudio">🔊 이 영상의 오디오를 사운드 트랙으로 분리</button>` : ''}
-    ${audioSel.m && audioSel.m.peaks ? `<button class="btn" style="width:100%;margin-bottom:6px" data-act="silenceCut">🔇 무음 자동 컷</button>` : ''}
     <div class="field-row"><label>볼륨</label>
       <input type="range" min="0" max="150" value="${Math.round((audioSel.c.volume ?? 1) * 100)}" data-input="vol">
       <span class="val">${Math.round((audioSel.c.volume ?? 1) * 100)}%</span></div>
@@ -4538,6 +4817,39 @@ function soundPanel() {
       <button class="btn sm danger" data-act="delAudio" data-val="${c.id}">✕</button>
     </div>`).join('') || '<div class="small" style="padding:2px 0 0">비어 있는 트랙이에요</div>');
   }).join('') || '<div class="small">아직 오디오가 없어요.</div>'}`;
+}
+
+/* ---------- 전환 (하단 툴바 전용 탭) ---------- */
+function ensureTransitionSel() {
+  const vids = S.project.video;
+  if (!vids.length) return null;
+  if (S.sel && S.sel.kind === 'video') {
+    const cur = vids.find(c => c.id === S.sel.id);
+    if (cur) return cur;
+  }
+  // 선택한 비디오 클립이 없으면 재생 위치의 클립(또는 첫 클립)을 자연스럽게 집어준다
+  const at = vids.find(c => S.t >= c.start && S.t < c.start + c.dur) || vids[0];
+  S.sel = { kind: 'video', id: at.id };
+  return at;
+}
+function transitionPanel() {
+  const vids = S.project.video;
+  const c = ensureTransitionSel();
+  const head = `<div class="panel-title"><b>전환</b><span>${vids.length}개 클립 · 장면 전환과 화면 페이드</span></div>`;
+  if (!c) {
+    return head + `<div class="small">영상이나 사진을 추가하면 클립 사이 전환과 화면 페이드를 설정할 수 있어요.</div>
+      <div class="btn-grid c2" style="margin-top:10px">
+        <button class="btn pri" data-act="pickGallery">＋ 사진·영상</button>
+        <button class="btn ghost" data-act="pickAudio">＋ 음성</button>
+      </div>`;
+  }
+  const idx = vids.indexOf(c);
+  return head + `
+  <div class="chips" style="margin-bottom:6px">
+    ${vids.map((v, i) => `<button class="chip ${v.id === c.id ? 'on' : ''}" data-act="transclip" data-val="${v.id}">${i + 1} · ${esc((v.name || '클립').slice(0, 9))}</button>`).join('')}
+  </div>
+  ${idx === 0 ? `<div class="small" style="margin:0 0 4px">첫 클립은 앞 장면이 없어 전환이 보이지 않아요. 두 번째 클립부터 적용돼요.</div>` : ''}
+  ${transBlock(c)}`;
 }
 
 /* ---------- 녹음 ---------- */
@@ -4631,7 +4943,7 @@ async function addRecordedFile(file, at) {
   if (!S.project.video.length) S.project.video.push(cardClip(Math.max(1, c.dur)));
   if (S.project.video.length) layoutVideo();
   afterEdit({ kind: 'audio', id: c.id });
-  if (S.sheet === 'record') openPanel('record', true);
+  if (S.sheet === 'sound' && S.soundTab === 'rec') openPanel('sound', true);
 }
 
 /* ---------- 텍스트 ---------- */
@@ -4689,6 +5001,11 @@ function textPanel() {
         <button data-act="pos" data-val="mid">중앙</button>
         <button data-act="pos" data-val="bottom">하단</button>
       </div></div>
+    <div class="field-row"><label>애니메이션</label>
+      <span class="val">${esc((SUB_ANIMS.find(x => x.id === (c.anim || 'none')) || SUB_ANIMS[0]).label)}</span></div>
+    <div class="chips anim-chips" style="margin:-2px 0 4px">
+      ${SUB_ANIMS.map(a => `<button class="chip ${(c.anim || 'none') === a.id ? 'on' : ''}" data-act="subanim" data-val="${a.id}">${a.label}</button>`).join('')}
+    </div>
     <div class="btn-grid c2" style="margin-top:8px">
       <button class="btn" data-act="applyAll">전체 자막에 스타일 적용</button>
       <button class="btn" data-act="saveTpl">내 스타일 저장</button>
@@ -4964,7 +5281,16 @@ sheetBody.addEventListener('click', (e) => {
     case 'moveL': moveSelected(-1); break;
     case 'moveR': moveSelected(1); break;
     case 'speed': if (c) applySpeed(c, Number(val), false); break;
-    case 'trans': if (c) { c.trans = val; if (c.transDur == null) c.transDur = TRANS_DEF; afterEdit(S.sel); openPanel('edit', true); } break;
+    case 'trans': if (c) { c.trans = val; if (c.transDur == null) c.transDur = TRANS_DEF; afterEdit(S.sel); openPanel('transition', true); } break;
+    case 'transclip': select({ kind: 'video', id: val }); openPanel('transition', true); break;
+    case 'openTransition': openPanel('transition'); break;
+    case 'soundtab': {
+      const next = val === 'rec' ? 'rec' : 'audio';
+      if (next !== 'rec' && S.rec.active) stopRecording();
+      S.soundTab = next;
+      openPanel('sound', true);
+      break;
+    }
     case 'muteTrack':
       S.project.mute[val] = !S.project.mute[val];
       if (S.playing) scheduleAudioPreview(S.t);
@@ -5045,6 +5371,7 @@ sheetBody.addEventListener('click', (e) => {
     }
     case 'style': if (c) { c.style = val; afterEdit(S.sel); openPanel('text', true); } break;
     case 'font': if (c) { c.font = val; afterEdit(S.sel); openPanel('text', true); } break;
+    case 'subanim': if (c) { c.anim = val; afterEdit(S.sel); openPanel('text', true); } break;
     case 'pos': {
       if (!c) break;
       c.y = val === 'top' ? 220 : val === 'mid' ? 640 : 1080;
@@ -6062,6 +6389,12 @@ window.__editor = {
   selBox: () => (typeof selBox === 'function' ? selBox() : null),
   handles: () => (typeof handlePositions === 'function' && selBox() ? handlePositions(selBox()) : null),
   drag: () => (typeof CDRAG !== 'undefined' ? { mode: CDRAG.mode, kind: CDRAG.kind } : null),
+  transitions: TRANSITIONS.map(t => ({ ...t })),
+  subAnims: SUB_ANIMS.map(a => ({ ...a })),
+  compact: () => (typeof COMPACT !== 'undefined'
+    ? { active: COMPACT.active, cid: COMPACT.cid, from: COMPACT.from, idx: COMPACT.idx, order: [...COMPACT.order], cardW: COMPACT.cardW }
+    : null),
+  subAnimState: (c, t) => subAnimState(c, t),
 };
 
 boot();
