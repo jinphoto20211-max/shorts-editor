@@ -2028,7 +2028,11 @@ document.addEventListener('pointerdown', (e) => {
 }, true);
 function kindOfAdd(v) { return v === 'pip' ? 'pip' : v === 'audio' ? 'audio' : 'sub'; }
 function addLayerFrom(kind) {
-  const l = addLayer(kind);
+  // 기본(빈) 레이어가 남아 있으면 그 줄을 쓰고, 아니면 새 레이어를 만든다
+  const spare = layersOf(kind).find(l => !l.open && layerClips(kind, l.id).length === 0);
+  let l;
+  if (spare) { spare.open = true; l = spare; }
+  else l = addLayer(kind);
   if (kind === 'sub') {
     const c = subClip(l.id, S.t);
     c.y = defaultSubY(l.id);
