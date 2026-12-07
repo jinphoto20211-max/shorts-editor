@@ -804,6 +804,7 @@ function normalizeProject(p) {
     if (c.gContrast != null) c.gContrast = clamp(Number(c.gContrast) || 0, -100, 100);
     if (c.gSat != null) c.gSat = clamp(Number(c.gSat) || 0, -100, 100);
     if (c.gTemp != null) c.gTemp = clamp(Number(c.gTemp) || 0, -100, 100);
+    if (c.crop != null) c.crop = clamp(Number(c.crop) || 0, 0, 0.15);   // 워터마크 컷(확대/크롭)
     if (c.trans === 'fade') c.trans = 'black';          // 구버전 호환
     if (c.transDur != null) c.transDur = clamp(Number(c.transDur) || TRANS_DEF, 0.1, 3);
     if (c.vFadeIn != null) c.vFadeIn = clamp(Number(c.vFadeIn) || 0, 0, 5);
@@ -1704,7 +1705,17 @@ function drawPrevSnap(ctx, prev, t) {
       try { ctx.drawImage(s.canvas, 0, 0, D.W, D.H); return; } catch (e) { }
     } else {
       const r = fitRect(s.canvas.width, s.canvas.height, D.W, D.H, S.project.bg.mode === 'cover' ? 'cover' : 'contain');
-      try { ctx.drawImage(s.canvas, r.x, r.y, r.w, r.h); drawGradeTint(ctx, prev, D.W, D.H); return; } catch (e) { }
+      const cs = cropScale(prev);
+      try {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, 0, D.W, D.H); ctx.clip();
+        ctx.translate(r.x, r.y);
+        if (cs !== 1) ctx.scale(cs, cs);
+        ctx.drawImage(s.canvas, 0, 0, r.w, r.h);
+        ctx.restore();
+        drawGradeTint(ctx, prev, D.W, D.H);
+        return;
+      } catch (e) { }
     }
   }
   drawBaseClip(ctx, prev, t);
@@ -1757,7 +1768,25 @@ function onSamplerSeeked(st) {
   pumpSampler(st);
 }
 
-/* 전환 합상에 쓰는 베이스 클립 그리기(배경 위 미디어 한 장) — 컷별 색보정 포함 */
+/* ---------- 워터마크 컷(확대/크롭) ----------
+   우측 하단 Veo 로고를 프레임 밖으로 밀어내기 위해, 위·왼쪽 모서리를 기준으로 (1+crop)배 확대한다.
+   → 오른쪽·아래 가장자리가 crop 비율만큼 잘린다(미리보기·MP4 동일).
+   crop=0.07이면 오른쪽·아래 7%가 잘리고, 하단 6% 안쪽 워터마크는 완전히 사라진다. */
+function cropScale(c) { return 1 + clamp(Number(c && c.crop) || 0, 0, 0.15); }
+function drawCroppedMedia(ctx, m, clip, dw, dh, mode) {
+  if (!m || !m.el) return;
+  const sw = m.w || m.el.videoWidth || dw, sh = m.h || m.el.videoHeight || dh;
+  const r = fitRect(sw, sh, dw, dh, mode);
+  const s = cropScale(clip);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, dw, dh); ctx.clip();
+  ctx.translate(r.x, r.y);
+  if (s !== 1) ctx.scale(s, s);
+  try { ctx.drawImage(m.el, 0, 0, r.w, r.h); } catch (e) { }
+  ctx.restore();
+}
+
+/* 전환 합상에 쓰는 베이스 클립 그리기(배경 위 미디어 한 장) — 컷별 색보정·워터마크 컷 포함 */
 function drawBaseClip(ctx, clip, t) {
   if (!clip) return;
   if (clip.kind === 'card') { drawCard(ctx, t); return; }
@@ -1766,7 +1795,7 @@ function drawBaseClip(ctx, clip, t) {
   const mode = S.project.bg.mode === 'cover' ? 'cover' : 'contain';
   ctx.save();
   ctx.filter = gradeFilter(clip);
-  drawMediaFit(ctx, m, D.W, D.H, mode);
+  drawCroppedMedia(ctx, m, clip, D.W, D.H, mode);
   ctx.restore();
   drawGradeTint(ctx, clip, D.W, D.H);
 }
@@ -1801,8 +1830,13 @@ function drawBlurBackdrop(ctx, clip) {
   ctx.globalAlpha = 1;
   const sw = m.w || W, sh = m.h || H;
   const r = fitRect(sw, sh, W * 1.16, H * 1.16, 'cover');
-  try { ctx.drawImage(m.el, r.x - W * 0.08, r.y - H * 0.08, r.w, r.h); } catch (e) { }
-  ctx.filter = 'none';
+  const cs = cropScale(clip);
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  ctx.translate(r.x - W * 0.08, r.y - H * 0.08);
+  if (cs !== 1) ctx.scale(cs, cs);
+  try { ctx.drawImage(m.el, 0, 0, r.w, r.h); } catch (e) { }
+  ctx.restore();
+  ctx.save();
   ctx.fillStyle = 'rgba(6,6,10,.34)';
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
@@ -5245,6 +5279,18 @@ function transBlock(c) {
     <span class="val">${(c.vFadeOut || 0).toFixed(2)}s</span></div>
   <div class="small">화면 페이드는 오디오 볼륨과 따로 동작해요. 첫 클립은 페이드인, 마지막 클립은 페이드아웃이 자연스러워요.</div>`;
 }
+/* ---------- 워터마크 컷 (Veo 로고 등 우측 하단 워터마크 제거) ---------- */
+function watermarkBlock(c) {
+  const cur = Math.round((Number(c.crop) || 0) * 100);
+  return `<div class="rowline"></div>
+  <div class="field-row"><label>워터마크 컷</label>
+    <span class="val">${cur ? cur + '% 확대·크롭' : '꺼짐'}</span></div>
+  <div class="chips" style="margin-bottom:6px">
+    ${[0, 5, 6, 7, 8].map(v => `<button class="chip ${cur === v ? 'on' : ''}" data-act="crop" data-val="${v / 100}">${v ? '컷 ' + v + '%' : '없음'}</button>`).join('')}
+  </div>
+  <button class="btn ghost" style="width:100%;margin:0 0 6px" data-act="cropAll">모든 컷에 이 워터마크 컷 적용</button>
+  <div class="small" style="margin:0 0 8px">위·왼쪽을 기준으로 확대해 오른쪽·아래 가장자리를 덜어내요. Veo 로고처럼 우측 하단에 붙은 워터마크가 프레임 밖으로 나갑니다(미리보기·MP4 동일).</div>`;
+}
 function updateSpeedUI(c) {
   const now = document.getElementById('speedNow');
   const lab = document.getElementById('speedLabel');
@@ -5317,6 +5363,7 @@ function editPanel() {
     <div class="field-row"><label>구간</label>
       <span class="val">${mmssd(c.start)} ~ ${mmssd(c.start + c.dur)} · ${c.dur.toFixed(1)}초</span></div>
     ${canSpeed ? speedBlock(c) : ''}
+    ${k === 'video' ? watermarkBlock(c) : ''}
     ${k === 'video' ? `<button class="btn ghost" style="width:100%;margin:2px 0 6px" data-act="openTransition">🎬 전환 · 화면 페이드 설정</button>` : ''}
     ${f.m && f.m.kind === 'image' ? `<div class="small">사진은 길이를 드래그로 늘릴 수 있어요.</div>` : ''}
   `;
@@ -5965,6 +6012,24 @@ sheetBody.addEventListener('click', (e) => {
       break;
     }
     case 'transclip': select({ kind: 'video', id: val }); openPanel('transition', true); break;
+    case 'crop': {
+      if (!c) break;
+      c.crop = clamp(Number(val) || 0, 0, 0.15);
+      afterEdit(S.sel);
+      openPanel('edit', true);
+      toast(c.crop ? `워터마크 컷 ${Math.round(c.crop * 100)}% 적용` : '워터마크 컷을 껐어요');
+      break;
+    }
+    case 'cropAll': {
+      const vids = S.project.video;
+      if (!vids.length) { toast('영상 클립이 없어요'); break; }
+      const val2 = c ? (Number(c.crop) || 0) : 0.07;
+      for (const x of vids) x.crop = val2;
+      afterEdit(S.sel);
+      openPanel('edit', true);
+      toast(val2 ? `${vids.length}개 컷 모두 워터마크 컷 ${Math.round(val2 * 100)}%` : '모든 컷의 워터마크 컷을 껐어요');
+      break;
+    }
     case 'gradepreset': {
       const gc = (S.sel && S.sel.kind === 'video' ? c : null) || S.project.video.find(x => activeAt(x, S.t)) || S.project.video[0];
       if (gc && applyGradePreset(gc, val)) {
