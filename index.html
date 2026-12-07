@@ -18,8 +18,23 @@
 <title>숏츠 편집기 · Shorts Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Bagel+Fat+One&family=Noto+Sans+KR:wght@400;700;900&family=Gowun+Dodum&family=Nanum+Gothic:wght@400;700;800&family=Noto+Serif+KR:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Gaegu:wght@300;400;700&family=Gamja+Flower&family=Dongle:wght@300;400;700&family=Sunflower:wght@300;500;700&family=Stylish&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Bagel+Fat+One&family=Noto+Sans+KR:wght@400;700;900&family=Gowun+Dodum&family=Nanum+Gothic:wght@400;700;800&family=Noto+Serif+KR:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Gaegu:wght@300;400;700&family=Gamja+Flower&family=Dongle:wght@300;400;700&family=Sunflower:wght@300;500;700&family=Stylish&family=Nanum+Brush+Script&family=Hi+Melody&family=Single+Day&family=Yeon+Sung&family=Song+Myung&family=Hahmlet:wght@700&display=swap" rel="stylesheet">
+<!-- 눈누(noonnu) 인기 폰트 — OFL/무료 상업용, 웹 임베딩 허용 확인 후 연결 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
+/* 마루부리 — 네이버 나눔글꼴, SIL OFL 1.1 (상업용·웹 임베딩·영상 사용 가능) */
+@font-face{font-family:'Maru Buri';src:url('https://cdn.jsdelivr.net/gh/fonts-archive/MaruBuri/MaruBuri-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Maru Buri';src:url('https://cdn.jsdelivr.net/gh/fonts-archive/MaruBuri/MaruBuri-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+/* G마켓 산스 — SIL OFL 1.1 (상업용·수정·재배포·웹 임베딩 가능) */
+@font-face{font-family:'Gmarket Sans';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff') format('woff');font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:'Gmarket Sans';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Gmarket Sans';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}
+/* 스위트(SUITE) — SUNN, SIL OFL 1.1 (상업용·웹 임베딩 가능) */
+@font-face{font-family:'SUITE Variable';src:url('https://cdn.jsdelivr.net/gh/sunn-us/SUITE/fonts/static/woff2/SUITE-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'SUITE Variable';src:url('https://cdn.jsdelivr.net/gh/sunn-us/SUITE/fonts/static/woff2/SUITE-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'SUITE Variable';src:url('https://cdn.jsdelivr.net/gh/sunn-us/SUITE/fonts/static/woff2/SUITE-ExtraBold.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap}
+/* 온글잎 박다현체 — (주)보이저엑스, 무료(상업용 포함)·웹 임베딩 허용, 수정·재배포 금지 */
+@font-face{font-family:'OngleipParkDahyeon';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2411-3@1.0/Ownglyph_ParkDaHyun.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 /* ===== 숏츠 편집기 — 다크 그라파이트 ===== */
 :root{
   --bg:#0f0f13; --bg2:#131318; --panel:#17171e; --panel2:#1c1c24; --line:#2a2a33;
@@ -53,10 +68,12 @@ input,select,textarea{font-family:inherit}
   border-radius:12px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.55);z-index:60}
 .menu button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:8px;font-size:13px;color:#e8e8ef}
 .menu button:active{background:#2c2c38}
-#resSel{width:74px;height:32px;border-radius:9px;background:#1c1c24;color:#e8e8ef;border:1px solid #2a2a34;
+#resSel,#ratioSel{height:32px;border-radius:9px;background:#1c1c24;color:#e8e8ef;border:1px solid #2a2a34;
   font-size:13px;padding:0 6px;appearance:none;text-align:center;
   background-image:linear-gradient(45deg,transparent 50%,#9a9aa8 50%),linear-gradient(135deg,#9a9aa8 50%,transparent 50%);
   background-position:calc(100% - 12px) 14px,calc(100% - 8px) 14px;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
+#resSel{width:74px}
+#ratioSel{width:60px;font-weight:700;padding:0 2px;background-position:calc(100% - 10px) 14px,calc(100% - 6px) 14px}
 #btnExport{height:32px;padding:0 13px;border-radius:9px;font-size:13px;font-weight:700;color:#fff;
   background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 2px 12px rgba(124,77,255,.35)}
 #btnExport:active{filter:brightness(1.15)}
@@ -396,6 +413,11 @@ body.compact-drag{cursor:grabbing}
         <button data-act="restore">JSON 불러오기</button>
       </div>
     </div>
+    <select id="ratioSel" aria-label="화면 비율">
+      <option value="9:16">9:16</option>
+      <option value="16:9">16:9</option>
+      <option value="1:1">1:1</option>
+    </select>
     <select id="resSel" aria-label="해상도">
       <option value="720">720p</option>
       <option value="1080">1080p</option>
@@ -403,7 +425,7 @@ body.compact-drag{cursor:grabbing}
     <button id="btnExport" class="tb-accent">내보내기</button>
   </header>
 
-  <!-- 2. 9:16 미리보기 -->
+  <!-- 2. 화면 비율 미리보기 (9:16 · 16:9 · 1:1) -->
   <main id="stage">
     <canvas id="preview" width="720" height="1280"></canvas>
     <div id="stageActions">
@@ -491,7 +513,24 @@ body.compact-drag{cursor:grabbing}
    ========================================================= */
 'use strict';
 
-const D = { W: 720, H: 1280, FPS: 30 };
+/* 디자인 좌표계 — 화면 비율에 따라 바뀐다(짧은 변 720 고정).
+   9:16 = 720×1280 · 16:9 = 1280×720 · 1:1 = 720×720 */
+const D = { W: 720, H: 1280, FPS: 30, RATIO: '9:16' };
+const RATIOS = [
+  { id: '9:16', label: '9:16', note: '숏츠·릴스 세로' },
+  { id: '16:9', label: '16:9', note: '공모전·홍보 필름 가로' },
+  { id: '1:1', label: '1:1', note: '정사각 피드' },
+];
+function ratioDims(id) {
+  if (id === '16:9') return { W: 1280, H: 720 };
+  if (id === '1:1') return { W: 720, H: 720 };
+  return { W: 720, H: 1280 };
+}
+function applyRatioDims(id) {
+  const d = ratioDims(id);
+  D.W = d.W; D.H = d.H; D.RATIO = RATIOS.some(r => r.id === id) ? id : '9:16';
+  return d;
+}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -533,8 +572,29 @@ const FONTS = [
   { id: 'Dongle', label: '동글', weight: 400 },
   { id: 'Sunflower', label: '해바라기', weight: 500 },
   { id: 'Stylish', label: '스타일리시', weight: 400 },
+  /* 손글씨 보강 (Google Fonts · OFL) */
+  { id: 'Nanum Brush Script', label: '나눔붓', weight: 400 },
+  { id: 'Hi Melody', label: '하이멜로디', weight: 400 },
+  { id: 'Single Day', label: '싱글데이', weight: 400 },
+  { id: 'Yeon Sung', label: '연성', weight: 400 },
+  /* 영화·광고 명조 (Google Fonts · OFL) */
+  { id: 'Song Myung', label: '송명조', weight: 400 },
+  { id: 'Hahmlet', label: '함렛 명조', weight: 700 },
+  /* 눈누 인기 폰트 (OFL/무료 상업용 · 웹 임베딩 허용) */
+  { id: 'Maru Buri', label: '마루부리', weight: 700, cdn: 'noonnu' },
+  { id: 'Pretendard', label: '프리텐다드', weight: 800, cdn: 'noonnu' },
+  { id: 'Gmarket Sans', label: '지마켓산스', weight: 700, cdn: 'noonnu' },
+  { id: 'SUITE Variable', label: '스위트', weight: 800, cdn: 'noonnu' },
+  { id: 'OngleipParkDahyeon', label: '온글잎 박다현', weight: 400, cdn: 'noonnu' },
 ];
-const HAND_FONTS = ['Nanum Pen Script', 'Gaegu', 'Gamja Flower'];
+const FONT_IDS = FONTS.map(f => f.id);
+const HAND_FONTS = ['Nanum Pen Script', 'Gaegu', 'Gamja Flower', 'Nanum Brush Script', 'Hi Melody', 'Single Day', 'Yeon Sung', 'OngleipParkDahyeon'];/* 영화 색감 프리셋 (원터치) */
+const GRADE_PRESETS = [
+  { id: 'none', label: '원본', g: { gBright: 0, gContrast: 0, gSat: 0, gTemp: 0 } },
+  { id: 'cinema', label: '시네마 필름', g: { gBright: -2, gContrast: 18, gSat: -10, gTemp: -8 } },
+  { id: 'warm', label: '따뜻한 감성', g: { gBright: 4, gContrast: 8, gSat: 14, gTemp: 30 } },
+  { id: 'docu', label: '차분한 다큐', g: { gBright: 2, gContrast: 2, gSat: -26, gTemp: -16 } },
+];
 const SPEAKERS = [
   { id: 'A', label: '화자A', color: '#ffe14d' },
   { id: 'B', label: '화자B', color: '#6fd3ff' },
@@ -569,6 +629,12 @@ const SUB_ANIMS = [
   { id: 'fade', label: '페이드' },
   { id: 'float', label: '둥실둥실' },
   { id: 'bounce', label: '콩콩' },
+  { id: 'popin', label: '팝인' },
+  { id: 'bounceIn', label: '바운스인' },
+  { id: 'zoomIn', label: '줌인' },
+  { id: 'blurIn', label: '포커스인' },
+  { id: 'wave', label: '글자파도' },
+  { id: 'shake', label: '흔들림' },
 ];
 const SUB_ANIM_IDS = SUB_ANIMS.map(a => a.id);
 const SPEED_MIN = 0.1, SPEED_MAX = 10;
@@ -587,14 +653,17 @@ const SFX_LIST = [
    내용이 없거나 직접 추가하지 않은 레이어는 타임라인에 표시하지 않는다(비타 스타일).
 */
 function newProject() {
+  applyRatioDims('9:16');
   return {
-    v: 2, name: '숏츠 프로젝트', res: 720, fps: 30, createdAt: Date.now(),
+    v: 3, name: '숏츠 프로젝트', res: 720, fps: 30, createdAt: Date.now(), ratio: '9:16',
     title: { on: true, text: '', color: '#ffffff', bg: '#000000', bgA: 0.35, size: 54, font: 'Black Han Sans' },
     bg: { mode: 'blur', color: '#14141a' },
+    letterbox: { on: false, ratio: 2.39 },
+    mix: { video: 1, voice: 1, bgm: 1 },
     subs: [{ id: 'L1', name: '자막 1', hidden: false, open: false }],
     subClips: { L1: [] },
     pipLayers: [{ id: 'P1', name: 'PIP 1', hidden: false, open: false }],
-    audioLayers: [{ id: 'A1', name: '사운드 1', hidden: false, open: false }],
+    audioLayers: [{ id: 'A1', name: '사운드 1', hidden: false, open: false, vol: 1 }],
     video: [], pip: [], audio: [],
     mute: { video: false, audio: false },
   };
@@ -635,6 +704,7 @@ function addLayer(kind) {
   const def = LAYER_DEF[kind];
   const id = def.pre + uid('');
   const layer = { id, name: '', hidden: false, open: true };
+  if (kind === 'audio') layer.vol = 1;
   layersOf(kind).push(layer);
   if (kind === 'sub') p.subClips[id] = [];
   renumberLayers(kind);
@@ -673,6 +743,23 @@ function hideLayerIfEmpty(kind, layerId) {
   l.open = false;
   return true;
 }
+/* 어떤 오디오 클립의 최종 게인: 클립 볼륨 × 트랙 볼륨 × 마스터 믹스 */
+function audioGainOf(c) {
+  const p = S.project; if (!p) return c.volume ?? 1;
+  let g = c.volume ?? 1;
+  if (c.layer) {
+    const l = layersOf('audio').find(x => x.id === c.layer);
+    if (l && l.vol != null) g *= l.vol;
+  }
+  const mix = p.mix || {};
+  if (c.bgm || c.sfx) g *= (mix.bgm ?? 1);
+  else g *= (mix.voice ?? 1);
+  return g;
+}
+function videoGainOf(c) {
+  const p = S.project; if (!p) return c.volume ?? 1;
+  return (c.volume ?? 1) * ((p.mix || {}).video ?? 1);
+}
 function layerOverlaps(kind, id, s, e) {
   return layerClips(kind, id).some(c => s < (c.start + c.dur) - 1e-6 && e > c.start + 1e-6);
 }
@@ -701,12 +788,22 @@ function moveLayer(kind, id, dir) {
 /* 구버전 자동저장/JSON을 새 레이어 구조로 변환 */
 function normalizeProject(p) {
   if (!p) return p;
+  if (!RATIOS.some(r => r.id === p.ratio)) p.ratio = '9:16';
+  applyRatioDims(p.ratio);
+  p.letterbox = Object.assign({ on: false, ratio: 2.39 }, p.letterbox || {});
+  p.letterbox.ratio = clamp(Number(p.letterbox.ratio) || 2.39, 1.2, 3);
+  p.mix = Object.assign({ video: 1, voice: 1, bgm: 1 }, p.mix || {});
+  for (const k of ['video', 'voice', 'bgm']) p.mix[k] = clamp(Number(p.mix[k]), 0, 2);
   p.mute = Object.assign({ video: false, audio: false }, p.mute || {});
   p.video = Array.isArray(p.video) ? p.video : [];
   p.pip = Array.isArray(p.pip) ? p.pip : [];
   p.audio = Array.isArray(p.audio) ? p.audio : [];
   for (const c of [...p.video, ...p.pip, ...p.audio]) {
     if (c.speed) c.speed = clamp(Number(c.speed) || 1, SPEED_MIN, SPEED_MAX);
+    if (c.gBright != null) c.gBright = clamp(Number(c.gBright) || 0, -100, 100);
+    if (c.gContrast != null) c.gContrast = clamp(Number(c.gContrast) || 0, -100, 100);
+    if (c.gSat != null) c.gSat = clamp(Number(c.gSat) || 0, -100, 100);
+    if (c.gTemp != null) c.gTemp = clamp(Number(c.gTemp) || 0, -100, 100);
     if (c.trans === 'fade') c.trans = 'black';          // 구버전 호환
     if (c.transDur != null) c.transDur = clamp(Number(c.transDur) || TRANS_DEF, 0.1, 3);
     if (c.vFadeIn != null) c.vFadeIn = clamp(Number(c.vFadeIn) || 0, 0, 5);
@@ -721,6 +818,8 @@ function normalizeProject(p) {
   for (const k of Object.keys(p.subClips)) if (!p.subs.some(l => l.id === k)) delete p.subClips[k];
   for (const l of p.subs) for (const c of p.subClips[l.id]) {
     if (c && c.anim && !SUB_ANIM_IDS.includes(c.anim)) delete c.anim;
+    if (c && c.ls != null) c.ls = clamp(Number(c.ls) || 0, -10, 40);
+    if (c && c.lh != null) c.lh = clamp(Number(c.lh) || 1.18, 0.8, 2.6);
   }
 
   if (!Array.isArray(p.pipLayers) || !p.pipLayers.length) p.pipLayers = [{ id: 'P1', name: 'PIP 1' }];
@@ -730,8 +829,8 @@ function normalizeProject(p) {
 
   if (!Array.isArray(p.audioLayers) || !p.audioLayers.length) p.audioLayers = [{ id: 'A1', name: '사운드 1' }];
   p.audioLayers = p.audioLayers.filter(l => l && l.id)
-    .map(l => ({ id: l.id, name: l.name || '사운드', hidden: !!l.hidden, open: !!l.open }));
-  if (!p.audioLayers.length) p.audioLayers = [{ id: 'A1', name: '사운드 1', hidden: false, open: false }];
+    .map(l => ({ id: l.id, name: l.name || '사운드', hidden: !!l.hidden, open: !!l.open, vol: clamp(Number(l.vol ?? 1), 0, 2) }));
+  if (!p.audioLayers.length) p.audioLayers = [{ id: 'A1', name: '사운드 1', hidden: false, open: false, vol: 1 }];
 
   for (const c of p.pip) if (!p.pipLayers.some(l => l.id === c.layer)) c.layer = p.pipLayers[0].id;
   for (const c of p.audio) if (!p.audioLayers.some(l => l.id === c.layer)) c.layer = p.audioLayers[0].id;
@@ -869,10 +968,53 @@ function select(sel) {
 
 function layoutVideo() {
   const v = S.project.video;
+  // 시작값이 같으면 배열 순서(추가·이동한 순서)를 그대로 지킨다 → 새 클립이 중간에 끼지 않는다
   v.sort((a, b) => (a.start || 0) - (b.start || 0));
   let t = 0;
   for (const c of v) { c.start = round(t, 3); t += c.dur; }
   normalizeVideoSpeed();
+}
+/* 트랙 끝(마지막 클립 뒤) 시각 */
+function videoTrackEnd() {
+  let e = 0;
+  for (const c of (S.project?.video || [])) e = Math.max(e, (c.start || 0) + (c.dur || 0));
+  return round(e, 3);
+}
+
+/* 화면 비율 전환 — 오버레이(자막·PIP·스티커·모자이크) 위치를 새 박스에 맞춰 비율대로 옮기고,
+   크기는 '프레임 높이 비율'만큼 같이 줄여/늘려 화면에서 차지하는 비중을 유지한다. */
+function setAspectRatio(ratio, opts = {}) {
+  if (!RATIOS.some(r => r.id === ratio)) return false;
+  if (!S.project) return false;
+  if (S.project.ratio === ratio && !opts.force) return false;
+  pauseIfPlaying();
+  const oldW = D.W, oldH = D.H;
+  applyRatioDims(ratio);
+  const sx = D.W / oldW, sy = D.H / oldH;
+  const conv = c => {
+    if (!c) return;
+    if (Number.isFinite(c.x)) c.x = round(clamp(c.x * sx, 0, D.W), 1);
+    if (Number.isFinite(c.y)) c.y = round(clamp(c.y * sy, 0, D.H), 1);
+    if (Number.isFinite(c.w)) c.w = Math.max(20, Math.round(c.w * sy));
+    if (Number.isFinite(c.h)) c.h = Math.max(20, Math.round(c.h * sy));
+    if (c.borderW) c.borderW = round(c.borderW * sy, 1);
+    if (Array.isArray(c.trackKeys)) c.trackKeys = c.trackKeys.map(k => ({ ...k, x: round(k.x * sx, 1), y: round(k.y * sy, 1) }));
+  };
+  for (const c of S.project.pip) conv(c);
+  for (const l of S.project.subs) for (const c of (S.project.subClips[l.id] || [])) {
+    conv(c);
+    if (Number.isFinite(c.size)) c.size = Math.max(18, round(c.size * sy, 1));
+    if (Number.isFinite(c.ls)) c.ls = round(c.ls * sy, 1);
+  }
+  if (S.project.title && Number.isFinite(S.project.title.size)) S.project.title.size = Math.max(20, Math.round(S.project.title.size * sy));
+  S.project.ratio = ratio;
+  S.t = clamp(S.t, 0, totalDuration());
+  commit();
+  fitPreview();
+  renderAll();
+  syncResSelect();
+  if (!opts.silent) toast(`화면 비율 ${ratio} · ${D.W}×${D.H}로 바꿨어요`);
+  return true;
 }
 function normalizeVideoSpeed() { /* 지속시간은 편집 시점에 계산됨 */ }
 
@@ -1002,7 +1144,7 @@ function pipClipFromMedia(m, t) {
   return {
     id: uid('p_'), kind: isVid ? 'video' : 'image', mediaId: m.id, name: m.name,
     start: round(Math.max(0, t), 3), inPoint: 0, srcDur: dur, speed: 1, dur: round(dur, 3),
-    x: 360, y: 700, w: round(w), h: round(h), rot: 0,
+    x: D.W / 2, y: Math.round(D.H * 0.547), w: round(w), h: round(h), rot: 0,
     shape: 'round', border: true, borderW: 6, borderColor: '#ffffff', shadow: true, opacity: 1,
     volume: 1, fadeIn: 0, fadeOut: 0,
   };
@@ -1013,7 +1155,7 @@ function stickerClip(name, t) {
   return {
     id: uid('s_'), kind: 'sticker', sticker: def.id, mediaId: null, name: def.label || STICKER_LABEL[name] || name,
     start: round(Math.max(0, t), 3), inPoint: 0, srcDur: 3, speed: 1, dur: 3,
-    x: 360, y: 480, w, h, rot: 0, shape: 'none', border: false, borderW: 0,
+    x: D.W / 2, y: Math.round(D.H * 0.375), w, h, rot: 0, shape: 'none', border: false, borderW: 0,
     borderColor: '#ffffff', shadow: true, opacity: 1, volume: 0, fadeIn: 0, fadeOut: 0, color: def.color || '#ffe14d',
   };
 }
@@ -1021,7 +1163,7 @@ function mosaicClip(t) {
   return {
     id: uid('m_'), kind: 'mosaic', mediaId: null, name: '모자이크',
     start: round(Math.max(0, t), 3), inPoint: 0, srcDur: 3, speed: 1, dur: 3,
-    x: 360, y: 420, w: MOSAIC_DEF.w, h: MOSAIC_DEF.h, rot: 0,
+    x: D.W / 2, y: Math.round(D.H * 0.33), w: MOSAIC_DEF.w, h: MOSAIC_DEF.h, rot: 0,
     shape: MOSAIC_DEF.shape, style: MOSAIC_DEF.style, strength: MOSAIC_DEF.strength,
     opacity: 1, volume: 0, fadeIn: 0, fadeOut: 0,
   };
@@ -1030,7 +1172,8 @@ function subClip(layer, t) {
   return {
     id: uid('t_'), start: round(Math.max(0, t), 3), dur: 2.5, text: '자막을 입력하세요',
     font: 'Noto Sans KR', size: 58, color: '#ffffff', style: 'outline2', speaker: 'N',
-    x: 360, y: 1040, rot: 0, align: 'center', box: false, bgA: 0.55, outline: 5, anim: 'none',
+    x: D.W / 2, y: Math.round(D.H * 0.8125), rot: 0, align: 'center', box: false, bgA: 0.55, outline: 5, anim: 'none',
+    ls: 0, lh: 1.18,
   };
 }
 
@@ -1075,6 +1218,8 @@ async function addFiles(files, target = 'auto') {
       sel = { kind: 'audio', id: c.id };
     } else {
       const c = videoClipFromMedia(m);
+      // 새 영상·사진은 항상 '트랙 마지막'에 붙는다(재생 위치에 끼어들지 않음)
+      c.start = videoTrackEnd();
       p.video.push(c);
       sel = { kind: 'video', id: c.id };
     }
@@ -1262,8 +1407,10 @@ function fitPreview() {
   const availW = stage.clientWidth - 16;
   const availH = stage.clientHeight - 12;
   if (availW <= 0 || availH <= 0) return;
-  let h = Math.min(availH, availW * 16 / 9);
-  let w = h * 9 / 16;
+  // 화면 비율(9:16 · 16:9 · 1:1)에 맞춰 스테이지 안에 꼭 맞춘다
+  const k = Math.min(availW / D.W, availH / D.H);
+  const w = Math.max(60, D.W * k);
+  const h = Math.max(40, D.H * k);
   const dpr = Math.min(3, window.devicePixelRatio || 1);
   preview.style.width = w + 'px';
   preview.style.height = h + 'px';
@@ -1300,6 +1447,43 @@ function drawMediaFit(ctx, m, dw, dh, mode = 'cover', ox = 0, oy = 0) {
   const sw = m.w || m.el.videoWidth || 720, sh = m.h || m.el.videoHeight || 1280;
   const r = fitRect(sw, sh, dw, dh, mode);
   try { ctx.drawImage(m.el, ox + r.x, oy + r.y, r.w, r.h); } catch (e) { }
+}
+
+/* ---------- 색보정(컷별) ---------- */
+function gradeCSS(c) {
+  if (!c) return '';
+  const b = 1 + ((Number(c.gBright) || 0) / 100) * 0.6;
+  const ct = 1 + ((Number(c.gContrast) || 0) / 100) * 0.9;
+  const s = Math.max(0, 1 + (Number(c.gSat) || 0) / 100);
+  return `brightness(${b.toFixed(3)}) contrast(${ct.toFixed(3)}) saturate(${s.toFixed(3)})`;
+}
+function gradeFilter(c) {
+  if (!c) return 'none';
+  if (!(Number(c.gBright) || Number(c.gContrast) || Number(c.gSat))) return 'none';
+  return gradeCSS(c);
+}
+function gradeActive(c) {
+  return !!(c && (Number(c.gBright) || Number(c.gContrast) || Number(c.gSat) || Number(c.gTemp)));
+}
+/* 색온도: 따뜻함(+)은 주황, 차가움(−)은 파랑의 색상(hue)을 'color' 합성으로 얹는다 */
+function drawGradeTint(ctx, c, w, h) {
+  const t = Number(c && c.gTemp) || 0;
+  if (!t) return;
+  const a = Math.min(0.28, (Math.abs(t) / 100) * 0.30);
+  ctx.save();
+  ctx.globalCompositeOperation = 'color';
+  ctx.fillStyle = t > 0 ? `rgba(255,150,60,${a.toFixed(3)})` : `rgba(60,140,255,${a.toFixed(3)})`;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+/* 시네마 레터박스 — 영화 비율 띠(상하). 화면 비율이 바뀌어도 과하게 덮지 않게 22%로 제한 */
+function letterboxBars() {
+  const lb = (S.project && S.project.letterbox) || {};
+  if (!lb.on) return { top: 0, bottom: 0 };
+  const target = clamp(Number(lb.ratio) || 2.39, 1.2, 3);
+  const contentH = D.W / target;
+  const bar = clamp((D.H - contentH) / 2, 0, D.H * 0.22);
+  return { top: bar, bottom: bar };
 }
 
 /* ---------- 메인 렌더 (exportFrame=true면 내보내기 캔버스) ---------- */
@@ -1367,6 +1551,14 @@ function renderFrame(ctx, t, scale, withSelection = false, exportFrame = false) 
     } else {
       drawBaseClip(ctx, active, t);
     }
+  }
+
+  // 레터박스(영화 비율 띠) — 영상 위, PIP·자막·제목 아래
+  const lb = letterboxBars();
+  if (lb.top > 0.5 || lb.bottom > 0.5) {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, lb.top);
+    ctx.fillRect(0, H - lb.bottom, W, lb.bottom);
   }
 
   // PIP / 스티커 / 모자이크 — PIP 1(아래) → PIP 2 → … 순서로 쌓임(z-index)
@@ -1453,7 +1645,9 @@ function prevSnapOf(clip) {
   if ((s.mediaId || null) !== (clip.mediaId || null)) return null;   // 미디어가 바뀌었으면 무효
   return s;
 }
-/* active 클립을 그릴 때, 다음 클립에 전환이 걸려 있으면 마지막 프레임을 스냅샷으로 담는다 */
+/* active 클립을 그릴 때, 다음 클립에 전환이 걸려 있으면 마지막 프레임을 스냅샷으로 담는다.
+   스냅샷은 '끝에 가장 가까운 프레임' 하나만 유지한다. 재생 중에는 공유 <video>가
+   조금 앞서 달리므로(수십 ms) 클립 끝을 지난 프레임(다음 장면)이 담기지 않게 막는다. */
 function capturePrevSnap(clip, t) {
   const vids = S.project.video;
   const i = vids.indexOf(clip);
@@ -1464,30 +1658,39 @@ function capturePrevSnap(clip, t) {
   if (clip.kind !== 'card' && (!m || !m.el)) return;
   const s = snapSlot(clip);
   const srcT = srcTimeOf(clip, t);
-  if (s.ok && s.srcT != null && Math.abs(srcT - s.srcT) < 0.02) return;   // 같은 프레임이면 그대로
+  const srcEnd = (clip.inPoint || 0) + (clip.srcDur || clip.dur || 0);
+  const wantEnd = srcTimeOf(clip, Math.max(clip.start, clip.start + clip.dur - 0.05));
   if (!S.playing && !S.exporting && m && m.kind === 'video') {
     // 정지·스크럽 중에는 공유 <video>의 현재 프레임이 어느 시점인지 장담할 수 없다.
     // 별도 샘플러로 prev의 '마지막 프레임'을 받아 둔다(준비되면 다시 그린다).
-    requestPrevSnap(clip, srcTimeOf(clip, Math.max(clip.start, clip.start + clip.dur - 0.05)));
+    requestPrevSnap(clip, wantEnd);
     return;
+  }
+  if (clip.kind !== 'card') {
+    const now = m.el.currentTime || 0;
+    if (now >= srcEnd - 0.01) return;                       // 이미 다음 장면으로 넘어간 프레임
+    if (Math.abs(now - srcT) > 0.12) return;               // 아직 그 시점 프레임이 아님
+  }
+  // 이미 더 '끝에 가까운' 스냅샷이 있으면 덮어쓰지 않는다(같은 프레임이면 그대로)
+  if (s.ok && s.srcT != null) {
+    const cur = Math.abs(s.srcT - wantEnd), nxt = Math.abs(srcT - wantEnd);
+    if (cur <= nxt + 0.002) return;
   }
   const sc = s.ctx;
   if (clip.kind !== 'card') {
-    // 요소가 아직 그 시점 프레임으로 이동하지 않았으면(seek 직후) 담지 않는다 → 다음 렌더에서 다시 시도
-    if (m.kind === 'video' && Math.abs((m.el.currentTime || 0) - srcT) > 0.25) return;
-  } else {
     sc.setTransform(1, 0, 0, 1, 0, 0);
-    sc.globalAlpha = 1; sc.filter = 'none';
+    sc.globalAlpha = 1; sc.filter = gradeFilter(clip);
     sc.clearRect(0, 0, s.canvas.width, s.canvas.height);
-    sc.setTransform(s.canvas.width / D.W, 0, 0, s.canvas.height / D.H, 0, 0);
-    drawCard(sc, t);
+    try { sc.drawImage(m.el, 0, 0, s.canvas.width, s.canvas.height); } catch (e) { sc.filter = 'none'; return; }
+    sc.filter = 'none';
     s.ok = true; s.mediaId = clip.mediaId || null; s.srcT = srcT;
     return;
   }
   sc.setTransform(1, 0, 0, 1, 0, 0);
   sc.globalAlpha = 1; sc.filter = 'none';
   sc.clearRect(0, 0, s.canvas.width, s.canvas.height);
-  try { sc.drawImage(m.el, 0, 0, s.canvas.width, s.canvas.height); } catch (e) { return; }
+  sc.setTransform(s.canvas.width / D.W, 0, 0, s.canvas.height / D.H, 0, 0);
+  drawCard(sc, t);
   s.ok = true; s.mediaId = clip.mediaId || null; s.srcT = srcT;
 }
 /* 전환 중 prev 화면: 스냅샷을 쓴다. 아직 없으면(전환 구간으로 바로 스크럽) 채우는 동안만 기존 방식 */
@@ -1501,7 +1704,7 @@ function drawPrevSnap(ctx, prev, t) {
       try { ctx.drawImage(s.canvas, 0, 0, D.W, D.H); return; } catch (e) { }
     } else {
       const r = fitRect(s.canvas.width, s.canvas.height, D.W, D.H, S.project.bg.mode === 'cover' ? 'cover' : 'contain');
-      try { ctx.drawImage(s.canvas, r.x, r.y, r.w, r.h); return; } catch (e) { }
+      try { ctx.drawImage(s.canvas, r.x, r.y, r.w, r.h); drawGradeTint(ctx, prev, D.W, D.H); return; } catch (e) { }
     }
   }
   drawBaseClip(ctx, prev, t);
@@ -1545,15 +1748,16 @@ function onSamplerSeeked(st) {
   const s = snapSlot(clip);
   const sc = s.ctx;
   sc.setTransform(1, 0, 0, 1, 0, 0);
-  sc.globalAlpha = 1; sc.filter = 'none';
+  sc.globalAlpha = 1; sc.filter = gradeFilter(clip);
   sc.clearRect(0, 0, s.canvas.width, s.canvas.height);
-  try { sc.drawImage(st.v, 0, 0, s.canvas.width, s.canvas.height); } catch (e) { return; }
+  try { sc.drawImage(st.v, 0, 0, s.canvas.width, s.canvas.height); } catch (e) { sc.filter = 'none'; return; }
+  sc.filter = 'none';
   s.ok = true; s.mediaId = clip.mediaId || null; s.srcT = round(st.v.currentTime, 3);
   if (!S.exporting) renderNow();
   pumpSampler(st);
 }
 
-/* 전환 합상에 쓰는 베이스 클립 그리기(배경 위 미디어 한 장) */
+/* 전환 합상에 쓰는 베이스 클립 그리기(배경 위 미디어 한 장) — 컷별 색보정 포함 */
 function drawBaseClip(ctx, clip, t) {
   if (!clip) return;
   if (clip.kind === 'card') { drawCard(ctx, t); return; }
@@ -1561,42 +1765,48 @@ function drawBaseClip(ctx, clip, t) {
   if (!m) return;
   const mode = S.project.bg.mode === 'cover' ? 'cover' : 'contain';
   ctx.save();
+  ctx.filter = gradeFilter(clip);
   drawMediaFit(ctx, m, D.W, D.H, mode);
   ctx.restore();
+  drawGradeTint(ctx, clip, D.W, D.H);
 }
 
 function drawEmptyBackdrop(ctx) {
-  const g = ctx.createRadialGradient(360, 420, 40, 360, 640, 760);
+  const W = D.W, H = D.H;
+  const g = ctx.createRadialGradient(W / 2, H * 0.33, 40, W / 2, H / 2, Math.max(W, H) * 0.6);
   g.addColorStop(0, 'rgba(124,77,255,.10)');
   g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 720, 1280);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
 
 function drawCard(ctx, t) {
-  const g = ctx.createLinearGradient(0, 0, 720, 1280);
+  const W = D.W, H = D.H;
+  const g = ctx.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, '#241a3d'); g.addColorStop(.55, '#171a2b'); g.addColorStop(1, '#0d1018');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 720, 1280);
-  const r = ctx.createRadialGradient(360 + Math.sin(t) * 40, 430, 30, 360, 640, 700);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const r = ctx.createRadialGradient(W / 2 + Math.sin(t) * 40, H * 0.34, 30, W / 2, H / 2, Math.max(W, H) * 0.58);
   r.addColorStop(0, 'rgba(139,92,246,.34)'); r.addColorStop(1, 'rgba(139,92,246,0)');
-  ctx.fillStyle = r; ctx.fillRect(0, 0, 720, 1280);
+  ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
   // 은은한 그리드
   ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
-  for (let y = 160; y < 1280; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(720, y); ctx.stroke(); }
+  for (let y = 160; y < H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 }
 
 function drawBlurBackdrop(ctx, clip) {
+  const W = D.W, H = D.H;
   const m = mediaOf(clip);
-  if (!m) { ctx.fillStyle = S.project.bg.color || '#14141a'; ctx.fillRect(0, 0, 720, 1280); return; }
+  if (!m) { ctx.fillStyle = S.project.bg.color || '#14141a'; ctx.fillRect(0, 0, W, H); return; }
   ctx.save();
-  ctx.filter = 'blur(26px) saturate(1.15)';
+  ctx.filter = 'blur(26px) saturate(1.15)' + (gradeFilter(clip) !== 'none' ? ' ' + gradeCSS(clip) : '');
   ctx.globalAlpha = 1;
-  const sw = m.w || 720, sh = m.h || 1280;
-  const r = fitRect(sw, sh, 720 * 1.16, 1280 * 1.16, 'cover');
-  try { ctx.drawImage(m.el, r.x - 58, r.y - 102, r.w, r.h); } catch (e) { }
+  const sw = m.w || W, sh = m.h || H;
+  const r = fitRect(sw, sh, W * 1.16, H * 1.16, 'cover');
+  try { ctx.drawImage(m.el, r.x - W * 0.08, r.y - H * 0.08, r.w, r.h); } catch (e) { }
   ctx.filter = 'none';
   ctx.fillStyle = 'rgba(6,6,10,.34)';
-  ctx.fillRect(0, 0, 720, 1280);
+  ctx.fillRect(0, 0, W, H);
   ctx.restore();
+  drawGradeTint(ctx, clip, W, H);
 }
 
 function roundRectPath(ctx, x, y, w, h, r) {
@@ -1667,10 +1877,18 @@ function subLines(c) { return String(c.text ?? '').split('\n').slice(0, 4); }
 
 /* ---------- 자막 애니메이션 ----------
    없음 / 뾰롱 / 타자기 / 아래서 쓱 / 위에서 톡 / 페이드 / 둥실둥실 / 콩콩
+   + 팝인 / 바운스인 / 줌인 / 포커스인 / 글자파도 / 흔들림
    미리보기(renderFrame)와 MP4 내보내기가 같은 drawSub를 쓰므로 결과가 같다. */
+function easeOutBounce(x) {
+  const n = 7.5625, d = 2.75;
+  if (x < 1 / d) return n * x * x;
+  if (x < 2 / d) { x -= 1.5 / d; return n * x * x + 0.75; }
+  if (x < 2.5 / d) { x -= 2.25 / d; return n * x * x + 0.9375; }
+  x -= 2.625 / d; return n * x * x + 0.984375;
+}
 function subAnimState(c, t) {
   const a = c.anim || 'none';
-  const st = { scale: 1, dy: 0, alpha: 1, maxChars: null };
+  const st = { scale: 1, dy: 0, dx: 0, alpha: 1, blur: 0, wave: false, maxChars: null };
   if (a === 'none') return st;
   const lt = Math.max(0, t - (c.start || 0));
   const dur = Math.max(0.1, c.dur || 0);
@@ -1692,6 +1910,43 @@ function subAnimState(c, t) {
       st.scale = 0.55 + 0.45 * p;                            // 쏙 작아지기
       st.alpha = p;
     }
+  } else if (a === 'popin') {
+    const IN = 0.22;
+    if (lt < IN) {
+      const p = lt / IN;
+      st.scale = 0.55 + 0.45 * (1 - Math.pow(1 - p, 3));
+      st.alpha = clamp(p * 4, 0, 1);
+    }
+    if (left < 0.18) st.alpha = Math.min(st.alpha, clamp(left / 0.18, 0, 1));
+  } else if (a === 'bounceIn') {
+    const IN = 0.62;
+    if (lt < IN) {
+      const p = clamp(lt / IN, 0, 1);
+      st.dy = -size * 1.25 * (1 - easeOutBounce(p));          // 위에서 툭 떨어져 통통
+      st.alpha = clamp(p * 6, 0, 1);
+    }
+    if (left < 0.18) st.alpha = Math.min(st.alpha, clamp(left / 0.18, 0, 1));
+  } else if (a === 'zoomIn') {
+    const IN = 0.34;
+    if (lt < IN) {
+      const p = lt / IN;
+      st.scale = 1.55 - 0.55 * (1 - Math.pow(1 - p, 3));
+      st.alpha = clamp(p * 2.4, 0, 1);
+    }
+    if (left < 0.2) st.alpha = Math.min(st.alpha, clamp(left / 0.2, 0, 1));
+  } else if (a === 'blurIn') {
+    const p = clamp(lt / 0.5, 0, 1);
+    st.blur = Math.pow(1 - p, 2) * 10;                       // 초점이 잡히며 선명해짐
+    st.alpha = clamp(p * 1.6, 0, 1);
+    if (left < 0.25) st.alpha = Math.min(st.alpha, clamp(left / 0.25, 0, 1));
+  } else if (a === 'wave') {
+    st.wave = true;
+    st.alpha = Math.min(clamp(lt / 0.3, 0, 1), clamp(left / 0.3, 0, 1));
+  } else if (a === 'shake') {
+    const p = clamp(lt / 0.5, 0, 1);
+    st.dx = Math.sin(lt * 38) * size * 0.055 * (1 - p * 0.55);
+    st.dy = Math.cos(lt * 27) * size * 0.03 * (1 - p * 0.55);
+    st.alpha = Math.min(clamp(lt / 0.18, 0, 1), clamp(left / 0.2, 0, 1));
   } else if (a === 'typewriter') {
     st.maxChars = Math.max(0, Math.ceil(lt * 18));            // 초당 18자
   } else if (a === 'slideUp' || a === 'slideDown') {
@@ -1712,6 +1967,25 @@ function subAnimState(c, t) {
   return st;
 }
 
+/* 자간·줄간격 — 클립 공통값(미리보기·내보내기 동일) */
+function subMetrics(c) {
+  const size = c.size || 46;
+  const ls = clamp(Number(c.ls) || 0, -10, 40);
+  const lhMul = clamp(Number(c.lh) || 1.18, 0.8, 2.6);
+  return { size, ls, lh: size * lhMul };
+}
+const CTX_LS = (() => { try { const c = document.createElement('canvas').getContext('2d'); return 'letterSpacing' in c; } catch (e) { return false; } })();
+function setSubFont(ctx, c) {
+  ctx.font = fontStr(c);
+  if (CTX_LS) { try { ctx.letterSpacing = (clamp(Number(c.ls) || 0, -10, 40)) + 'px'; } catch (e) { } }
+}
+/* 글자별 폭(자간 포함) — 글자파도·자간 폴백 공용 */
+function charWidths(ctx, line, ls) {
+  const chars = [...line];
+  const out = chars.map(ch => ctx.measureText(ch).width + (CTX_LS ? 0 : ls));
+  return { chars, widths: out };
+}
+
 function drawSub(ctx, c, t) {
   const full = subLines(c);
   if (!full.join('').trim()) return null;
@@ -1728,19 +2002,19 @@ function drawSub(ctx, c, t) {
     });
     if (!lines.join('').trim()) return null;
   }
-  const size = c.size || 46;
-  const lh = size * 1.18;
+  const { size, ls, lh } = subMetrics(c);
   const rot = (c.rot || 0) * Math.PI / 180;
   ctx.save();
-  ctx.font = fontStr(c);
+  setSubFont(ctx, c);
   ctx.textAlign = c.align || 'center';
   ctx.textBaseline = 'middle';
   // 타자기처럼 일부만 보일 때도 가운데 정렬이 흔들리지 않도록 전체 글자 폭으로 박스 산정
   const widths = full.map(l => ctx.measureText(l).width);
-  const maxW = Math.max(...widths, 10);
+  const maxW = Math.max(...widths, 10) + Math.abs(ls);
   const bw = maxW + size * 0.5, bh = lh * full.length + size * 0.34;
   ctx.globalAlpha = st.alpha;
-  ctx.translate(c.x, c.y + st.dy); ctx.rotate(rot);
+  if (st.blur > 0.05) ctx.filter = `blur(${st.blur.toFixed(2)}px)`;
+  ctx.translate(c.x + (st.dx || 0), c.y + st.dy); ctx.rotate(rot);
   if (st.scale !== 1) ctx.scale(st.scale, st.scale);
 
   if (c.style === 'box') {
@@ -1750,9 +2024,7 @@ function drawSub(ctx, c, t) {
     ctx.restore();
   }
 
-  lines.forEach((line, i) => {
-    const y = -((lines.length - 1) * lh) / 2 + i * lh;
-    const x = 0;
+  const paintLine = (line, x, y) => {
     if (c.style === 'glow') {
       ctx.save();
       ctx.shadowColor = c.color; ctx.shadowBlur = size * 0.55;
@@ -1781,14 +2053,33 @@ function drawSub(ctx, c, t) {
     ctx.strokeText(line, x, y);
     ctx.fillStyle = c.color; ctx.fillText(line, x, y);
     ctx.restore();
+  };
+
+  lines.forEach((line, i) => {
+    const y = -((lines.length - 1) * lh) / 2 + i * lh;
+    if (!st.wave) { paintLine(line, 0, y); return; }
+    // 글자파도: 글자마다 위아래로 물결 (자간·정렬 유지)
+    const { chars, widths } = charWidths(ctx, line, ls);
+    const total = widths.reduce((s, w) => s + w, 0);
+    let x = c.align === 'left' ? -bw / 2 + size * 0.1 : c.align === 'right' ? bw / 2 - size * 0.1 - total : -total / 2;
+    ctx.textAlign = 'left';
+    const lt = Math.max(0, (t == null ? S.t : t) - (c.start || 0));
+    chars.forEach((ch, k) => {
+      const dy = Math.sin(lt * 4.2 - k * 0.55) * size * 0.13;
+      paintLine(ch, x, y + dy);
+      x += widths[k];
+    });
+    ctx.textAlign = c.align || 'center';
   });
   ctx.restore();
+  if (CTX_LS) { try { ctx.letterSpacing = '0px'; } catch (e) { } }
   return { w: bw, h: bh };
 }
 
 /* ---------- 상단 고정 제목 ---------- */
 function drawTitle(ctx) {
   const t = S.project.title;
+  const W = D.W, H = D.H;
   const lines = String(t.text || '').split('\n').filter((l, i) => i < 2 && l.trim() !== '');
   if (!lines.length) return;
   const size = t.size || 54;
@@ -1797,7 +2088,7 @@ function drawTitle(ctx) {
   const barH = lines.length * lh + padY * 2;
   ctx.save();
   ctx.fillStyle = hexA(t.bg || '#000000', t.bgA ?? 0.35);
-  ctx.fillRect(0, 0, 720, barH + 26);
+  ctx.fillRect(0, 0, W, barH + 26);
   ctx.font = `400 ${size}px "${t.font || 'Black Han Sans'}", "Noto Sans KR", sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -1805,9 +2096,9 @@ function drawTitle(ctx) {
     const y = 14 + padY + lh * (i + 0.5);
     ctx.lineWidth = size * 0.2;
     ctx.strokeStyle = '#000';
-    ctx.strokeText(line, 360, y, 660);
+    ctx.strokeText(line, W / 2, y, W - 60);
     ctx.fillStyle = t.color || '#fff';
-    ctx.fillText(line, 360, y, 660);
+    ctx.fillText(line, W / 2, y, W - 60);
   });
   ctx.restore();
 }
@@ -1820,11 +2111,12 @@ function selBox() {
   const pp = posOf(c, S.t);
   if (f.kind === 'pip') return { cx: pp.x, cy: pp.y, x: pp.x, y: pp.y, w: c.w, h: c.h, rot: (c.rot || 0) * Math.PI / 180, kind: 'pip', c };
   if (f.kind === 'sub') {
-    pctx.font = fontStr(c);
+    setSubFont(pctx, c);
     const lines = subLines(c);
-    const size = c.size || 46;
+    const { size, ls, lh } = subMetrics(c);
     const widths = lines.map(l => pctx.measureText(l).width);
-    const w = Math.max(...widths, 10) + size * 0.5, h = size * 1.18 * lines.length + size * 0.34;
+    const w = Math.max(...widths, 10) + Math.abs(ls) + size * 0.5, h = lh * lines.length + size * 0.34;
+    if (CTX_LS) { try { pctx.letterSpacing = '0px'; } catch (e) { } }
     return { cx: c.x, cy: c.y, x: c.x, y: c.y, w, h, rot: (c.rot || 0) * Math.PI / 180, kind: 'sub', c };
   }
   return null;
@@ -1849,8 +2141,8 @@ function drawSelection(ctx) {
     ctx.strokeStyle = '#ff5cc8'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
     for (const g of S.guides) {
       ctx.beginPath();
-      if (g.axis === 'x') { ctx.moveTo(g.v, 0); ctx.lineTo(g.v, 1280); }
-      else { ctx.moveTo(0, g.v); ctx.lineTo(720, g.v); }
+      if (g.axis === 'x') { ctx.moveTo(g.v, 0); ctx.lineTo(g.v, D.H); }
+      else { ctx.moveTo(0, g.v); ctx.lineTo(D.W, g.v); }
       ctx.stroke();
     }
     ctx.restore();
@@ -1872,11 +2164,21 @@ function drawSelection(ctx) {
 
 /* ---------- 렌더 트리거 ---------- */
 let fontLoadTimer = 0, fontsPending = false;
+/* 지금 프로젝트가 실제로 쓰는 폰트만 미리 로드(28종 전부 받지 않게) */
+function usedFontIds() {
+  const out = new Set();
+  const p = S.project; if (!p) return out;
+  if (p.title && p.title.on && p.title.text) out.add(p.title.font || 'Black Han Sans');
+  for (const l of p.subs || []) for (const c of (p.subClips[l.id] || [])) if (c.text) out.add(c.font || 'Noto Sans KR');
+  return out;
+}
 function ensureFontsFor(text) {
   if (!text || fontsPending) return;
+  const ids = usedFontIds();
+  if (!ids.size) return;
   const jobs = [];
-  for (const f of FONTS) jobs.push(document.fonts.load(`${f.weight || 400} 56px "${f.id}"`, text));
-  jobs.push(document.fonts.load(`400 56px "Black Han Sans"`, text));
+  for (const f of FONTS) if (ids.has(f.id)) jobs.push(document.fonts.load(`${f.weight || 400} 56px "${f.id}"`, text).catch(() => { }));
+  if (!jobs.length) return;
   fontsPending = true;
   Promise.all(jobs).catch(() => { }).then(() => { fontsPending = false; scheduleRender(); });
 }
@@ -2045,6 +2347,7 @@ const STK_CATS = [
   { id: 'emoji', label: '이모티콘' },
   { id: 'y2k', label: 'Y2K·글로우' },
   { id: 'bubble', label: '말풍선·강조' },
+  { id: 'ad', label: '광고·캠페인' },
 ];
 
 const STICKERS = [
@@ -3185,6 +3488,113 @@ const STICKERS = [
       ctx.restore();
     }
   },
+  /* ---------- 광고·캠페인 손그림 (밑줄 · 강조 화살표 · 낙서) ---------- */
+  {
+    id: 'ad_underline', label: '손그림 밑줄', cat: 'ad', w: 240, h: 120, color: PAL.butter,
+    draw(ctx, c) {
+      ink(ctx, [[10, 58], [34, 50], [62, 55], [90, 46]], 6, c, 1.6, 7);
+      ink(ctx, [[16, 74], [48, 68], [78, 73]], 3, c, 1.2, 3);
+    }
+  },
+  {
+    id: 'ad_highlight', label: '형광 밑줄', cat: 'ad', w: 240, h: 120, color: PAL.butter,
+    draw(ctx, c) {
+      ctx.save(); ctx.globalAlpha = .62; ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.moveTo(8, 52); ctx.quadraticCurveTo(48, 42, 92, 50);
+      ctx.lineTo(92, 64); ctx.quadraticCurveTo(48, 56, 8, 66); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ink(ctx, [[12, 76], [50, 71], [88, 76]], 2.6, c, 0.8, 5);
+    }
+  },
+  {
+    id: 'ad_arrow_curve', label: '구부러진 화살표', cat: 'ad', w: 220, h: 200, color: '#ffffff',
+    draw(ctx, c) {
+      ink(ctx, [[14, 22], [32, 14], [56, 20], [72, 38], [78, 60]], 6, c, 1.4, 9);
+      ink(ctx, [[62, 52], [80, 64], [86, 42]], 5.4, c, 0.6, 4);
+    }
+  },
+  {
+    id: 'ad_arrow_thick', label: '굵은 화살표', cat: 'ad', w: 220, h: 200, color: PAL.butter,
+    draw(ctx, c) {
+      ink(ctx, [[16, 78], [46, 44], [76, 24]], 8, c, 1.2, 11);
+      ink(ctx, [[56, 22], [82, 20], [80, 46]], 7, c, 0.8, 6);
+    }
+  },
+  {
+    id: 'ad_circle', label: '동그라미 강조', cat: 'ad', w: 210, h: 170, color: PAL.coral,
+    draw(ctx, c) {
+      ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.ellipse(50, 50, 40, 28, -0.18, 0.35, Math.PI * 1.95); ctx.stroke();
+      ctx.restore();
+      ink(ctx, [[76, 26], [88, 20]], 4, c, 0.6, 2);
+    }
+  },
+  {
+    id: 'ad_scribble', label: '낙서 갈겨쓰기', cat: 'ad', w: 220, h: 200, color: '#ffffff',
+    draw(ctx, c) {
+      const rnd = srnd(43);
+      ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const x = 18 + rnd() * 64, y = 26 + rnd() * 50;
+          if (!k) ctx.moveTo(x, y); else ctx.quadraticCurveTo(x, y, x + rnd() * 8 - 4, y + rnd() * 8 - 4);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+  {
+    id: 'ad_star_doodle', label: '손그림 별', cat: 'ad', w: 200, h: 200, color: PAL.butter,
+    draw(ctx, c) {
+      ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 4.6; ctx.lineJoin = 'round';
+      sharpPoly(ctx, starPts(50, 50, 38, 16)); ctx.stroke();
+      ctx.restore();
+      ink(ctx, [[78, 20], [86, 12]], 3, c, 0.4, 3);
+    }
+  },
+  {
+    id: 'ad_rays', label: '강조 방사선', cat: 'ad', w: 200, h: 200, color: PAL.butter,
+    draw(ctx, c) {
+      ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
+      const rnd = srnd(17);
+      for (let i = 0; i < 14; i++) {
+        const a = i * TAU / 14 + rnd() * 0.06, r0 = 26 + rnd() * 4, r1 = 42 + rnd() * 5;
+        ctx.beginPath();
+        ctx.moveTo(50 + Math.cos(a) * r0, 50 + Math.sin(a) * r0);
+        ctx.lineTo(50 + Math.cos(a) * r1, 50 + Math.sin(a) * r1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+  {
+    id: 'ad_sparkle_hand', label: '손그림 반짝', cat: 'ad', w: 200, h: 200, color: '#ffffff',
+    draw(ctx, c) {
+      sparkles(ctx, c, [[30, 34, 9], [68, 26, 5.5], [58, 64, 7], [24, 62, 4]]);
+      ink(ctx, [[44, 14], [46, 26]], 2.4, c, 0.3, 2);
+      ink(ctx, [[78, 44], [88, 46]], 2.4, c, 0.3, 5);
+    }
+  },
+  {
+    id: 'ad_check', label: '손그림 체크', cat: 'ad', w: 200, h: 180, color: PAL.mint2,
+    draw(ctx, c) {
+      ink(ctx, [[22, 52], [42, 72], [80, 26]], 7.5, c, 1.2, 8);
+      ink(ctx, [[26, 58], [44, 78]], 5, c, 0.6, 2);
+    }
+  },
+  {
+    id: 'ad_bracket', label: '캠페인 브래킷', cat: 'ad', w: 220, h: 170, color: '#ffffff',
+    draw(ctx, c) {
+      const pts = [
+        [[12, 34], [12, 12], [34, 12]], [[66, 12], [88, 12], [88, 34]],
+        [[88, 58], [88, 80], [66, 80]], [[34, 80], [12, 80], [12, 58]],
+      ];
+      for (const p of pts) ink(ctx, p, 4.2, c, 0.5, 3);
+    }
+  },
 ];
 
 /* ---------- 인덱스 ---------- */
@@ -3208,6 +3618,7 @@ const STK_ALL = [
   'tx_jmt', 'heart_trio', 'star_gold_burst', 'line_cat', 'bb_heart', 'y2k_butterfly',
   'tx_best', 'heart_cloud', 'star_trail', 'line_three', 'tx_cute', 'bd_hbd',
   'heart_crayon', 'y2k_chrome_heart', 'se_blossom', 'tx_thanks', 'em_love', 'fd_coffee',
+  'ad_underline', 'ad_circle', 'ad_arrow_curve', 'ad_rays', 'ad_sparkle_hand', 'ad_bracket',
 ].filter(id => !!STICKER_MAP[id]);
 
 /* ---------- 그리기 진입점 ---------- */
@@ -3422,7 +3833,7 @@ async function startTracking() {
   TRK.running = true; TRK.cancel = false; TRK.pct = 0; TRK.keys = 0;
   trackHud(true, 0, '트래킹 준비 중…');
 
-  const WW = 360, WH = 640;            // 작업 캔버스(절반 해상도)
+  const WW = 360, WH = Math.max(160, Math.round(360 * D.H / D.W));   // 작업 캔버스(절반 해상도 · 화면 비율 반영)
   const wScale = WW / D.W;
   const wcv = document.createElement('canvas');
   wcv.width = WW; wcv.height = WH;
@@ -3605,8 +4016,8 @@ function scheduleAudioPreview(fromT) {
   const ac = ensureAC();
   const now = ac.currentTime + 0.06;
   const pool = [
-    ...S.project.audio.filter(() => !S.project.mute.audio).map(c => ({ ...c, _vol: c.volume ?? 1 })),
-    ...S.project.video.filter(() => !S.project.mute.video).map(c => ({ ...c, _vol: c.volume ?? 1 })),
+    ...S.project.audio.filter(() => !S.project.mute.audio).map(c => ({ ...c, _vol: audioGainOf(c) })),
+    ...S.project.video.filter(() => !S.project.mute.video).map(c => ({ ...c, _vol: videoGainOf(c) })),
   ];
   for (const c of pool) {
     const end = c.start + c.dur;
@@ -3825,9 +4236,9 @@ preview.addEventListener('pointermove', (e) => {
     let nx = CDRAG.ox + (p.x - CDRAG.sx);
     let ny = CDRAG.oy + (p.y - CDRAG.sy);
     const TH = 12;
-    if (Math.abs(nx - 360) < TH) { nx = 360; S.guides.push({ axis: 'x', v: 360 }); }
-    if (Math.abs(ny - 640) < TH) { ny = 640; S.guides.push({ axis: 'y', v: 640 }); }
-    if (Math.abs(ny - 200) < TH) { ny = 200; S.guides.push({ axis: 'y', v: 200 }); }
+    if (Math.abs(nx - D.W / 2) < TH) { nx = D.W / 2; S.guides.push({ axis: 'x', v: D.W / 2 }); }
+    if (Math.abs(ny - D.H / 2) < TH) { ny = D.H / 2; S.guides.push({ axis: 'y', v: D.H / 2 }); }
+    if (Math.abs(ny - D.H * 0.156) < TH) { ny = Math.round(D.H * 0.156); S.guides.push({ axis: 'y', v: D.H * 0.156 }); }
     c.x = Math.round(nx); c.y = Math.round(ny);
     // 트래킹 중인 요소: 지금 시점 키프레임을 추가/보정 (수동 위치 수정)
     if (Array.isArray(c.trackKeys)) upsertTrackKey(c, S.t, c.x, c.y);
@@ -4677,6 +5088,7 @@ const TOOLS = [
   { id: 'edit', label: '편집', icon: '<path d="M6 4v16M18 4v16"/><circle cx="6" cy="9" r="2.4"/><circle cx="18" cy="15" r="2.4"/>' },
   { id: 'sound', label: '사운드', icon: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>' },
   { id: 'transition', label: '전환', icon: '<rect x="2.5" y="5" width="8.5" height="14" rx="2"/><rect x="13" y="5" width="8.5" height="14" rx="2"/><path d="M5 12h14"/>' },
+  { id: 'color', label: '색감', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>' },
   { id: 'text', label: '텍스트', icon: '<path d="M5 5h14M12 5v15M8 20h8"/>' },
   { id: 'pip', label: 'PIP', icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="12" width="7" height="6" rx="1"/>' },
   { id: 'sticker', label: '스티커', icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0"/><circle cx="9" cy="9.5" r="1"/><circle cx="15" cy="9.5" r="1"/>' },
@@ -4765,6 +5177,7 @@ function renderPanel(id) {
     case 'edit': return editPanel();
     case 'sound': return soundPanel();
     case 'transition': return transitionPanel();
+    case 'color': return colorPanel();
     case 'text': return textPanel();
     case 'pip': return pipPanel();
     case 'sticker': return stickerPanel();
@@ -4949,12 +5362,27 @@ function soundPanel() {
     <div class="field-row"><label>페이드아웃</label>
       <input type="range" min="0" max="300" value="${Math.round((audioSel.c.fadeOut || 0) * 100)}" data-input="fout">
       <span class="val">${(audioSel.c.fadeOut || 0).toFixed(1)}s</span></div>
+    <div class="chips" style="margin:-2px 0 6px">
+      ${[0.3, 0.5, 1].map(v => `<button class="chip" data-act="fadein" data-val="${v}">인 ${v}s</button>`).join('')}
+      ${[0.3, 0.5, 1].map(v => `<button class="chip" data-act="fadeout" data-val="${v}">아웃 ${v}s</button>`).join('')}
+    </div>
   ` : `<div class="small">오디오 클립을 선택하면 볼륨과 페이드를 조절할 수 있어요.</div>`}
   <div class="field-row" style="margin-top:6px"><label>음소거</label>
     <div class="seg" style="flex:1">
       <button data-act="muteTrack" data-val="video" class="${p.mute.video ? 'on' : ''}">원영상</button>
       <button data-act="muteTrack" data-val="audio" class="${p.mute.audio ? 'on' : ''}">오디오</button>
     </div></div>
+  <div class="rowline"></div>
+  <div class="small" style="margin:0 0 4px"><b>마스터 믹스</b> · 나레이션과 BGM을 한 번에 균형 잡기</div>
+  <div class="field-row"><label>원본</label>
+    <input type="range" min="0" max="200" value="${Math.round((p.mix.video ?? 1) * 100)}" data-input="mixvid">
+    <span class="val">${Math.round((p.mix.video ?? 1) * 100)}%</span></div>
+  <div class="field-row"><label>나레이션</label>
+    <input type="range" min="0" max="200" value="${Math.round((p.mix.voice ?? 1) * 100)}" data-input="mixvoice">
+    <span class="val">${Math.round((p.mix.voice ?? 1) * 100)}%</span></div>
+  <div class="field-row"><label>BGM·효과음</label>
+    <input type="range" min="0" max="200" value="${Math.round((p.mix.bgm ?? 1) * 100)}" data-input="mixbgm">
+    <span class="val">${Math.round((p.mix.bgm ?? 1) * 100)}%</span></div>
   <div class="rowline"></div>
   <div class="chips" style="margin-bottom:6px;align-items:center">
     ${p.audioLayers.map(l => `<button class="chip ${(S.layerSel.audio || (audioSel && audioSel.c.layer)) === l.id ? 'on' : ''}" data-act="audiochiplayer" data-val="${l.id}">${esc(l.name)} · ${layerClips('audio', l.id).length}</button>`).join('')}
@@ -4964,7 +5392,10 @@ function soundPanel() {
   ${p.audioLayers.map(l => {
     const arr = layerClips('audio', l.id);
     if (!arr.length && !l.open) return '';
-    return `<div style="margin:6px 0 2px" class="small">${esc(l.name)}${l.hidden ? ' · 숨김' : ''}</div>`
+    return `<div class="field-row" style="margin:8px 0 0">
+        <label style="min-width:52px;color:#c9c9d8;font-weight:700">${esc(l.name)}${l.hidden ? ' · 숨김' : ''}</label>
+        <input type="range" min="0" max="200" value="${Math.round((l.vol ?? 1) * 100)}" data-input="layvol" data-layer="${l.id}">
+        <span class="val">${Math.round((l.vol ?? 1) * 100)}%</span></div>`
       + (arr.map(c => `<div class="field-row" style="margin:3px 0">
       <button class="btn sm ghost" data-act="selClip" data-val="${c.id}" style="flex:1;justify-content:flex-start;overflow:hidden">
         ${c.sfx ? '♪ ' : ''}${esc((c.name || '오디오').slice(0, 18))} <span style="color:#6d6d7c">${mmss(c.start)}</span>
@@ -5005,6 +5436,58 @@ function transitionPanel() {
   </div>
   ${idx === 0 ? `<div class="small" style="margin:0 0 4px">첫 클립은 앞 장면이 없어 전환이 보이지 않아요. 두 번째 클립부터 적용돼요.</div>` : ''}
   ${transBlock(c)}`;
+}
+
+/* ---------- 색감 · 시네마 프리셋 · 레터박스 ---------- */
+function gradeKey(c) { return ['gBright', 'gContrast', 'gSat', 'gTemp'].map(k => Math.round(Number(c[k]) || 0)).join(','); }
+function applyGradePreset(c, id) {
+  const pr = GRADE_PRESETS.find(x => x.id === id);
+  if (!pr || !c) return false;
+  Object.assign(c, pr.g);
+  return true;
+}
+function letterboxBlock() {
+  const lb = S.project.letterbox || {};
+  const cur = Number(lb.ratio) || 2.39;
+  return `<div class="rowline"></div>
+  <div class="field-row"><label>레터박스</label>
+    <div class="seg" style="flex:1">
+      <button data-act="lbon" data-val="1" class="${lb.on ? 'on' : ''}">켜짐</button>
+      <button data-act="lbon" data-val="0" class="${!lb.on ? 'on' : ''}">꺼짐</button>
+    </div></div>
+  <div class="chips" style="margin-bottom:6px">
+    ${[['2.39', '2.39:1 영화'], ['2', '2:1'], ['1.85', '1.85:1']].map(([v, l]) =>
+    `<button class="chip ${Math.abs(cur - Number(v)) < 0.01 ? 'on' : ''}" data-act="lbr" data-val="${v}">${l}</button>`).join('')}
+  </div>
+  <div class="small">상하 검은 띠로 영화 화면 느낌을 내요. 미리보기·MP4 내보내기에 똑같이 들어가고, 세로 영상에서는 띠가 화면을 너무 덮지 않게 22% 높이로 제한해요.</div>`;
+}
+function colorPanel() {
+  const p = S.project;
+  const vids = p.video || [];
+  let c = null;
+  if (S.sel && S.sel.kind === 'video') c = vids.find(x => x.id === S.sel.id) || null;
+  if (!c) c = vids.find(x => activeAt(x, S.t)) || vids[0] || null;
+  const head = `<div class="panel-title"><b>색감</b><span>${c ? esc((c.name || '클립').replace(/\.[a-z0-9]+$/i, '').slice(0, 14)) : '영상 없음'} · 컷별 색보정</span></div>`;
+  if (!c) {
+    return head + `<div class="small" style="margin-bottom:8px">영상·사진을 추가하면 컷마다 밝기·대비·색온도를 맞춰 AI 영상들의 색감을 통일할 수 있어요.</div>` + letterboxBlock();
+  }
+  const cur = gradeKey(c);
+  const preset = GRADE_PRESETS.find(pr => gradeKey(pr.g) === cur);
+  const row = (label, key, hint) => `<div class="field-row"><label>${label}</label>
+    <input type="range" min="-60" max="60" value="${Math.round(Number(c[key]) || 0)}" data-input="${hint}">
+    <span class="val">${Math.round(Number(c[key]) || 0)}</span></div>`;
+  return head + `
+  <div class="chips" style="margin-bottom:4px">
+    ${GRADE_PRESETS.map(pr => `<button class="chip ${preset && preset.id === pr.id ? 'on' : ''}" data-act="gradepreset" data-val="${pr.id}">${pr.label}</button>`).join('')}
+  </div>
+  <div class="small" style="margin:0 0 6px">프리셋은 지금 고른 컷 하나에 적용돼요. 컷마다 색이 다르면 아래에서 미세 조정하고, 다 맞췄으면 모든 컷에 한 번에 적용하세요.</div>
+  ${row('밝기', 'gBright', 'gbright')}
+  ${row('대비', 'gContrast', 'gcontrast')}
+  ${row('채도', 'gSat', 'gsat')}
+  ${row('색온도', 'gTemp', 'gtemp')}
+  <div class="small" style="margin:-2px 0 6px">색온도 −는 차갑게(파랑), +는 따뜻하게(주황) 기울여요.</div>
+  <button class="btn pri" style="width:100%;margin:2px 0 6px" data-act="gradeAll">모든 컷에 이 색감 적용 · ${vids.length}개</button>
+  ${letterboxBlock()}`;
 }
 
 /* ---------- 녹음 ---------- */
@@ -5147,6 +5630,12 @@ function textPanel() {
     <div class="field-row"><label>크기</label>
       <input type="range" min="18" max="120" value="${c.size}" data-input="size">
       <span class="val">${c.size}px</span></div>
+    <div class="field-row"><label>자간</label>
+      <input type="range" min="-10" max="40" value="${c.ls ?? 0}" data-input="ls">
+      <span class="val">${c.ls ?? 0}px</span></div>
+    <div class="field-row"><label>줄간격</label>
+      <input type="range" min="90" max="220" step="5" value="${Math.round((c.lh ?? 1.18) * 100)}" data-input="lh">
+      <span class="val">${(c.lh ?? 1.18).toFixed(2)}</span></div>
     <div class="field-row"><label>외곽선</label>
       <input type="range" min="0" max="20" value="${c.outline ?? 8}" data-input="outline">
       <span class="val">${c.outline ?? 8}</span></div>
@@ -5361,10 +5850,21 @@ sheetBody.addEventListener('input', (e) => {
   const f = selInfo();
   const c = f ? f.c : null;
   const v = el.type === 'range' ? Number(el.value) : el.value;
+  const layEl = el.dataset.layer ? layersOf('audio').find(x => x.id === el.dataset.layer) : null;
   switch (k) {
     case 'vol': if (c) c.volume = v / 100; break;
     case 'fin': if (c) c.fadeIn = v / 100; break;
     case 'fout': if (c) c.fadeOut = v / 100; break;
+    case 'ls': if (c) c.ls = v; break;
+    case 'lh': if (c) c.lh = v / 100; break;
+    case 'gbright': if (c) c.gBright = v; break;
+    case 'gcontrast': if (c) c.gContrast = v; break;
+    case 'gsat': if (c) c.gSat = v; break;
+    case 'gtemp': if (c) c.gTemp = v; break;
+    case 'mixvid': S.project.mix.video = v / 100; break;
+    case 'mixvoice': S.project.mix.voice = v / 100; break;
+    case 'mixbgm': S.project.mix.bgm = v / 100; break;
+    case 'layvol': if (layEl) layEl.vol = v / 100; break;
     case 'speed': if (c) { applySpeed(c, speedFromSlider(v), true); } break;
     case 'trdur': if (c) c.transDur = clamp(v / 100, 0.05, 3); break;
     case 'vfin': if (c) c.vFadeIn = v / 100; break;
@@ -5391,6 +5891,16 @@ sheetBody.addEventListener('input', (e) => {
     if (k === 'vol') valEl.textContent = `${Math.round(c?.volume * 100)}%`;
     else if (k === 'fin') valEl.textContent = `${(c?.fadeIn || 0).toFixed(1)}s`;
     else if (k === 'fout') valEl.textContent = `${(c?.fadeOut || 0).toFixed(1)}s`;
+    else if (k === 'ls') valEl.textContent = `${c?.ls ?? 0}px`;
+    else if (k === 'lh') valEl.textContent = `${(c?.lh ?? 1.18).toFixed(2)}`;
+    else if (k === 'gbright') valEl.textContent = `${Math.round(c?.gBright || 0)}`;
+    else if (k === 'gcontrast') valEl.textContent = `${Math.round(c?.gContrast || 0)}`;
+    else if (k === 'gsat') valEl.textContent = `${Math.round(c?.gSat || 0)}`;
+    else if (k === 'gtemp') valEl.textContent = `${Math.round(c?.gTemp || 0)}`;
+    else if (k === 'mixvid') valEl.textContent = `${Math.round(S.project.mix.video * 100)}%`;
+    else if (k === 'mixvoice') valEl.textContent = `${Math.round(S.project.mix.voice * 100)}%`;
+    else if (k === 'mixbgm') valEl.textContent = `${Math.round(S.project.mix.bgm * 100)}%`;
+    else if (k === 'layvol') valEl.textContent = `${Math.round((layEl?.vol ?? 1) * 100)}%`;
     else if (k === 'size') valEl.textContent = `${c?.size}px`;
     else if (k === 'outline') valEl.textContent = `${c?.outline}`;
     else if (k === 'opacity') valEl.textContent = `${Math.round((c?.opacity ?? 1) * 100)}%`;
@@ -5408,6 +5918,9 @@ sheetBody.addEventListener('input', (e) => {
     else if (k === 'titlesize') valEl.textContent = `${S.project.title.size}`;
   }
   if (S.rec.active) return;
+  if (S.playing && (k === 'mixvid' || k === 'mixvoice' || k === 'mixbgm' || k === 'layvol' || k === 'vol')) {
+    scheduleAudioPreview(S.t);
+  }
   renderNow(); scheduleTimeline();
 });
 sheetBody.addEventListener('change', (e) => {
@@ -5452,6 +5965,28 @@ sheetBody.addEventListener('click', (e) => {
       break;
     }
     case 'transclip': select({ kind: 'video', id: val }); openPanel('transition', true); break;
+    case 'gradepreset': {
+      const gc = (S.sel && S.sel.kind === 'video' ? c : null) || S.project.video.find(x => activeAt(x, S.t)) || S.project.video[0];
+      if (gc && applyGradePreset(gc, val)) {
+        afterEdit(S.sel && S.sel.kind === 'video' ? S.sel : null);
+        openPanel('color', true);
+        toast('색감 · ' + (GRADE_PRESETS.find(x => x.id === val) || {}).label);
+      }
+      break;
+    }
+    case 'gradeAll': {
+      const gc = (S.sel && S.sel.kind === 'video' ? c : null) || S.project.video.find(x => activeAt(x, S.t)) || S.project.video[0];
+      if (!gc) { toast('적용할 영상 클립이 없어요'); break; }
+      for (const x of S.project.video) for (const k2 of ['gBright', 'gContrast', 'gSat', 'gTemp']) x[k2] = gc[k2];
+      afterEdit(S.sel);
+      openPanel('color', true);
+      toast(`${S.project.video.length}개 컷에 같은 색감을 적용했어요`);
+      break;
+    }
+    case 'lbon': S.project.letterbox.on = val === '1'; afterEdit(); openPanel('color', true); break;
+    case 'lbr': S.project.letterbox.ratio = Number(val) || 2.39; S.project.letterbox.on = true; afterEdit(); openPanel('color', true); break;
+    case 'fadein': if (c) { c.fadeIn = Number(val); if (S.playing) scheduleAudioPreview(S.t); afterEdit(S.sel); openPanel('sound', true); } break;
+    case 'fadeout': if (c) { c.fadeOut = Number(val); if (S.playing) scheduleAudioPreview(S.t); afterEdit(S.sel); openPanel('sound', true); } break;
     case 'openTransition': openPanel('transition'); break;
     case 'soundtab': {
       const next = val === 'rec' ? 'rec' : 'audio';
@@ -5543,7 +6078,7 @@ sheetBody.addEventListener('click', (e) => {
     case 'subanim': if (c) { c.anim = val; afterEdit(S.sel); openPanel('text', true); } break;
     case 'pos': {
       if (!c) break;
-      c.y = val === 'top' ? 220 : val === 'mid' ? 640 : 1080;
+      c.y = val === 'top' ? Math.round(D.H * 0.172) : val === 'mid' ? Math.round(D.H * 0.5) : Math.round(D.H * 0.84375);
       afterEdit(S.sel); break;
     }
     case 'applyAll': applyStyleToAll(); break;
@@ -5554,7 +6089,7 @@ sheetBody.addEventListener('click', (e) => {
     case 'shape': if (c) { c.shape = val; afterEdit(S.sel); openPanel('pip', true); } break;
     case 'border': if (c) { c.border = !c.border; if (c.borderW === 0) c.borderW = 6; afterEdit(S.sel); openPanel('pip', true); } break;
     case 'shadow': if (c) { c.shadow = !c.shadow; afterEdit(S.sel); openPanel('pip', true); } break;
-    case 'centerPip': if (c) { c.x = 360; c.y = 640; afterEdit(S.sel); } break;
+    case 'centerPip': if (c) { c.x = D.W / 2; c.y = D.H / 2; afterEdit(S.sel); } break;
 
     case 'sticker': addSticker(val); break;
     case 'stkcat': S.stkCat = val; openPanel('sticker', true); break;
@@ -5640,14 +6175,28 @@ function moveSelected(dir) {
   if (!f) return;
   const i = f.arr.findIndex(x => x.id === f.c.id);
   const j = i + dir;
-  if (j < 0 || j >= f.arr.length) { toast('더 이동할 수 없어요'); return; }
+  if (i < 0 || j < 0 || j >= f.arr.length) { toast('더 이동할 수 없어요'); return; }
+  // 비디오 트랙은 배열 순서 = 실제 재생 순서 → 배열을 바꾸고 시작값을 다시 매긴다.
+  // (예전엔 배열만 바꾸고 layoutVideo가 시작값으로 다시 정렬해 '제자리'로 돌아갔다)
+  if (f.kind === 'video') {
+    const [item] = f.arr.splice(i, 1);
+    f.arr.splice(j, 0, item);
+    // 배열 순서를 먼저 시작값에 반영한 뒤 정리해야 layoutVideo(시작값 정렬)가 되돌리지 않는다
+    let t = 0;
+    for (const x of f.arr) { x.start = round(t, 3); t += x.dur || 0; }
+    layoutVideo();
+    afterEdit(S.sel);
+    if (S.sheet === 'edit') openPanel('edit', true);
+    toast(dir < 0 ? '한 칸 앞으로 옮겼어요' : '한 칸 뒤로 옮겼어요');
+    return;
+  }
   const tmp = f.arr[i]; f.arr[i] = f.arr[j]; f.arr[j] = tmp;
-  if (f.kind === 'video') layoutVideo();
-  else { const s = f.arr[i].start; f.arr[i].start = f.arr[j].start; f.arr[j].start = s; }
+  const si = f.arr[i].start, sj = f.arr[j].start;
+  f.arr[i].start = sj; f.arr[j].start = si;
   afterEdit(S.sel);
 }
 function setSpeed(c, sp) { applySpeed(c, sp, false); }
-function defaultSubY(layerId) { return 1040 - layerPos('sub', layerId) * 96; }
+function defaultSubY(layerId) { return Math.round(D.H * 0.8125 - layerPos('sub', layerId) * D.H * 0.075); }
 function addSubtitle(layerId) {
   const c = subClip(layerId, S.t);
   c.y = defaultSubY(layerId);
@@ -5818,6 +6367,7 @@ function applyStyleToAll() {
   for (const l of S.project.subs) for (const c of (S.project.subClips[l.id] || [])) {
     if (c.id === src.id) continue;
     c.font = src.font; c.size = src.size; c.style = src.style; c.outline = src.outline; c.bgA = src.bgA;
+    c.ls = src.ls; c.lh = src.lh;
     n++;
   }
   afterEdit(S.sel);
@@ -5827,7 +6377,7 @@ function saveStyleTpl() {
   const f = findClip(S.sel);
   if (!f || f.kind !== 'sub') { toast('자막을 먼저 선택하세요'); return; }
   const c = f.c;
-  const tpl = { font: c.font, size: c.size, style: c.style, outline: c.outline, color: c.color, speaker: c.speaker, bgA: c.bgA };
+  const tpl = { font: c.font, size: c.size, style: c.style, outline: c.outline, color: c.color, speaker: c.speaker, bgA: c.bgA, ls: c.ls, lh: c.lh };
   localStorage.setItem('shorts.subStyle', JSON.stringify(tpl));
   toast('내 스타일을 저장했어요');
 }
@@ -5981,13 +6531,13 @@ function audioSources() {
     for (const c of p.audio) {
       if (hidden.has(c.layer)) continue;
       const buf = c.sfx ? SFX[c.sfx] : mediaOf(c)?.audio;
-      if (buf) out.push({ c, buf, volume: c.volume ?? 1 });
+      if (buf) out.push({ c, buf, volume: audioGainOf(c) });
     }
   }
   if (!p.mute.video) {
     for (const c of p.video) {
       const m = mediaOf(c);
-      if (m && m.audio) out.push({ c, buf: m.audio, volume: c.volume ?? 1 });
+      if (m && m.audio) out.push({ c, buf: m.audio, volume: videoGainOf(c) });
     }
   }
   return out;
@@ -6093,7 +6643,7 @@ async function pickAudioCodec() {
 
 async function encodeWithWebCodecs(W, H, dur, onProgress) {
   const mod = await loadMuxer();
-  const bitrate = W >= 1080 ? 8_000_000 : 4_500_000;
+  const bitrate = Math.round(clamp(W * H * 4.2, 3_500_000, 12_000_000));
   const vcodec = await pickVideoCodec(W, H, bitrate);
   if (!vcodec) throw new Error('H.264 인코더 미지원');
   const acodec = await pickAudioCodec();
@@ -6266,13 +6816,15 @@ function renderRealtimeFrame(ctx, t, scale) {
 /* ---------- 내보내기 UI ---------- */
 const EXP = { cancel: false };
 
-/* 폰트를 모두 글리프까지 받은 뒤 첫 프레임을 그려야 미리보기와 결과가 같아진다 */
-async function preloadAllFonts() {
+/* 폰트를 모두 글리프까지 받은 뒤 첫 프레임을 그려야 미리보기와 결과가 같아진다
+   onlyUsed=true면 이 프로젝트가 쓰는 폰트만 받는다(내보내기 속도·데이터 절약) */
+async function preloadAllFonts(onlyUsed = false) {
   if (!S.project) return;
   const texts = [S.project.title?.text || ''];
   for (const l of S.project.subs || []) for (const c of (S.project.subClips[l.id] || [])) texts.push(c.text || '');
   const sample = (texts.join(' ') + ' ' + (typeof STK_TEXT_SAMPLE === 'string' ? STK_TEXT_SAMPLE : '')).slice(0, 400);
-  const jobs = FONTS.map(f => {
+  const ids = onlyUsed ? usedFontIds() : new Set(FONT_IDS);
+  const jobs = FONTS.filter(f => ids.has(f.id)).map(f => {
     try { return document.fonts.load(`${f.weight || 400} 56px "${f.id}"`, sample).catch(() => { }); }
     catch (e) { return Promise.resolve(); }
   });
@@ -6287,12 +6839,16 @@ async function exportProject() {
   S.exporting = true;
   EXP.cancel = false;
   const dur = totalDuration();
-  const W = Number(S.project.res) === 1080 ? 1080 : 720;
-  const H = Math.round(W * 16 / 9);
+  const shortSide = Number(S.project.res) === 1080 ? 1080 : 720;
+  const ratio = S.project.ratio || '9:16';
+  let W, H;
+  if (ratio === '16:9') { W = Math.round(shortSide * 16 / 9); H = shortSide; }
+  else if (ratio === '1:1') { W = shortSide; H = shortSide; }
+  else { W = shortSide; H = Math.round(shortSide * 16 / 9); }
 
   openModal(`
     <h3>내보내기</h3>
-    <p>${W}×${H} · ${dur.toFixed(1)}초 · ${S.project.res}p</p>
+    <p>${W}×${H} · ${ratio} · ${dur.toFixed(1)}초 · ${S.project.res}p</p>
     <div class="progress"><i id="expBar"></i></div>
     <div style="display:flex;align-items:center;justify-content:space-between">
       <span id="expPct">0%</span>
@@ -6312,7 +6868,7 @@ async function exportProject() {
     let out = null;
     try {
       setP(0.005, '폰트 준비 중…');
-      await preloadAllFonts();
+      await preloadAllFonts(true);
       setP(0.02, '인코더 준비 중…');
       out = await encodeWithWebCodecs(W, H, dur, setP);
     } catch (e) {
@@ -6380,6 +6936,8 @@ function renderAll() {
 function syncResSelect() {
   const el = $('#resSel');
   if (el && S.project) el.value = String(S.project.res);
+  const rs = $('#ratioSel');
+  if (rs && S.project) rs.value = S.project.ratio || '9:16';
 }
 function savePrefsRes() { }
 
@@ -6458,6 +7016,12 @@ $('#resSel').addEventListener('change', (e) => {
   commit(); renderAll();
   toast(S.project.res + 'p로 설정');
 });
+$('#ratioSel').addEventListener('change', (e) => {
+  if (!S.project) return;
+  const ok = setAspectRatio(e.target.value);
+  if (!ok) syncResSelect();
+  requestAnimationFrame(() => { fitPreview(); renderTimeline(); scheduleRender(); });
+});
 $('#restoreDiscard').addEventListener('click', () => resetProject(false));
 
 /* ---------- 단축키 ---------- */
@@ -6479,10 +7043,10 @@ window.addEventListener('resize', () => {
 document.addEventListener('fullscreenchange', () => setTimeout(fitPreview, 150));
 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { clearTimeout(rzTimer); rzTimer = setTimeout(fitPreview, 80); });
 
-/* ---------- 폰트 미리 로드 ---------- */
+/* ---------- 폰트 미리 로드 (가벼운 기본 폰트만 — 무거운 눈누 폰트는 쓸 때/내보낼 때 로드) ---------- */
 async function preloadFonts() {
   const sample = '가나다라마바사아자차카타파하 ABC abc 123 !? ' + STK_TEXT_SAMPLE;
-  await Promise.all(FONTS.map(f => document.fonts.load(`${f.weight || 400} 46px "${f.id}"`, sample).catch(() => { })));
+  await Promise.all(FONTS.filter(f => f.cdn !== 'noonnu').map(f => document.fonts.load(`${f.weight || 400} 46px "${f.id}"`, sample).catch(() => { })));
 }
 /* 폰트가 늦게 도착하면 스티커/글씨 미리보기를 다시 그린다 */
 if (document.fonts && document.fonts.addEventListener) {
@@ -6501,6 +7065,7 @@ document.getElementById('trackCancel')?.addEventListener('click', () => {
 async function boot() {
   buildToolbar();
   S.project = newProject();
+  applyRatioDims(S.project.ratio);
   resetHistory();
   fitPreview();
   renderAll();
@@ -6565,6 +7130,13 @@ window.__editor = {
     ? { active: COMPACT.active, cid: COMPACT.cid, from: COMPACT.from, idx: COMPACT.idx, order: [...COMPACT.order], cardW: COMPACT.cardW }
     : null),
   subAnimState: (c, t) => subAnimState(c, t),
+  subMetrics: (c) => subMetrics(c),
+  ratio: () => ({ id: S.project.ratio, W: D.W, H: D.H }),
+  setAspect: setAspectRatio,
+  gradePresets: GRADE_PRESETS.map(g => ({ id: g.id, label: g.label, g: { ...g.g } })),
+  letterbox: () => ({ ...(S.project.letterbox || {}) }),
+  grade: (id) => { const c = S.project.video.find(v => v.id === id); return c ? { gBright: c.gBright || 0, gContrast: c.gContrast || 0, gSat: c.gSat || 0, gTemp: c.gTemp || 0 } : null; },
+  mix: () => ({ ...S.project.mix }),
   prevSnap: (id) => { const s = SNAPS.map.get(id); return s ? { ok: s.ok, w: s.canvas.width, h: s.canvas.height, srcT: s.srcT, mediaId: s.mediaId } : null; },
   prevSnapCanvas: (id) => { const s = SNAPS.map.get(id); return s ? s.canvas : null; },
   clearPrevSnaps,
